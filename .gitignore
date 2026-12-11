@@ -1,0 +1,14 @@
+# This repository contains release documentation only.
+*.py
+*.pyc
+*.ps1
+*.cs
+*.exe
+*.zip
+*.rar
+.env
+data/
+audit/
+.venv/
+app/
+release_tools/

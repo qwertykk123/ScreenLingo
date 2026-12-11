@@ -1,0 +1,33 @@
+name: Ошибка в ScreenLingo
+description: Проблема с запуском, распознаванием, переводом или наложением текста
+title: "[Ошибка] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Версия ScreenLingo и Windows
+      placeholder: ScreenLingo 2.10.63, Windows 11 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Сборка
+      options:
+        - Setup
+        - Portable ZIP
+        - Portable RAR
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги для повторения
+      description: Что сделали, что ожидали и что получили.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Безопасный пример и диагностика
+      description: Удалите личные данные, снимки с приватной информацией и ключи API перед отправкой.
