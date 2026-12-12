@@ -2,11 +2,11 @@
   <img src="docs/assets/screenlingo.png" width="88" alt="ScreenLingo">
   <h1>ScreenLingo</h1>
   <p>Выделите область экрана. Прочитайте перевод прямо на изображении.</p>
-  <p><b>Windows 10 / 11 · x64 · 2.10.64</b></p>
+  <p><b>Windows 10 / 11 · x64 · 2.10.65</b></p>
   <p>
-    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.64/ScreenLingo-Setup-2.10.64.exe"><b>Скачать установщик EXE</b></a>
+    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.65/ScreenLingo-Setup-2.10.65.exe"><b>Скачать установщик EXE</b></a>
     &nbsp; · &nbsp;
-    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.64/ScreenLingo-2.10.64-Portable.zip"><b>Скачать Portable ZIP</b></a>
+    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.65/ScreenLingo-2.10.65-Portable.zip"><b>Скачать Portable ZIP</b></a>
   </p>
   <p><a href="https://github.com/qwertykk123/ScreenLingo/releases/latest">Все файлы релиза, RAR и контрольные суммы</a></p>
 </div>
@@ -15,7 +15,7 @@
 
 ScreenLingo распознаёт текст в выбранной области экрана или открытом изображении, переводит его и накладывает перевод на исходный снимок. Оригинал, распознанный текст и результат остаются доступны в одном окне.
 
-В сборку включены Python, библиотеки, нейросетевые модели OCR и локальная модель **русский → английский**. Устанавливать Python отдельно не нужно.
+В сборку включены Python, библиотеки, нейросетевые модели OCR и локальная модель **русский ↔ английский**. Устанавливать Python отдельно не нужно.
 
 ## Какую версию скачать
 
@@ -33,20 +33,20 @@ ScreenLingo распознаёт текст в выбранной области
 
 1. Запустите `ScreenLingo.exe`.
 2. Нажмите **Ctrl + Shift + S** и выделите область экрана. Либо откройте изображение кнопкой «Открыть файл».
-3. Выберите язык перевода. По умолчанию Auto сначала использует **Google**. Для строго локального перевода выберите **английский** и движок **«Локальный RU → EN»** в настройках.
+3. Выберите язык перевода. По умолчанию Auto сначала использует **Google**. Для строго локального перевода выберите нужный язык и движок **«Локальный RU ↔ EN»** в настройках.
 4. Сравните вкладки «Оригинал» и «С переводом». Текст можно проверить и исправить в правой панели.
 
 ## Что работает без интернета
 
-**Маршрут Auto:** Google → при ошибке встроенная RU → EN, если исходный язык русский и цель — английский. Яндекс используется только при отдельном выборе и настроенном ключе. «Локальный RU → EN» и Ollama не переходят в облако.
+**Маршрут Auto:** Google → при ошибке встроенная RU ↔ EN, для русского и английского в обе стороны. Яндекс используется только при отдельном выборе и настроенном ключе. «Локальный RU ↔ EN» и Ollama не переходят в облако.
 
 | Операция | Режим |
 |---|---|
 | Распознавание русского и английского текста | Локальные модели OCR |
-| Перевод русского текста на английский | Включённая локальная модель |
+| Перевод русского и английского в обе стороны | Включённая локальная модель |
 | Другие направления через облачные провайдеры | Нужен интернет и доступный сервис |
 
-При локальном OCR и локальном RU → EN изображение и текст обрабатываются на компьютере. Облачный режим отправляет текст выбранному провайдеру. Доступность сторонних сервисов может меняться.
+При локальном OCR и локальном RU ↔ EN изображение и текст обрабатываются на компьютере. Облачный режим отправляет текст выбранному провайдеру. Доступность сторонних сервисов может меняться.
 
 ## Читаемость исходника имеет значение
 
@@ -57,7 +57,7 @@ ScreenLingo распознаёт текст в выбранной области
 ## Проверка и помощь
 
 - `Tools.exe` сохраняет отчёт диагностики в `data/diagnostics.txt`.
-- `ScreenLingo.exe --selftest` проверяет включённые OCR и RU → EN; результат — `data/selftest.json`.
+- `ScreenLingo.exe --selftest` проверяет включённые OCR и RU → EN; результат — `data/selftest.json`. EN → RU проверен отдельно через обычное окно приложения.
 - [Инструкция и ответы на вопросы](docs/USAGE.md).
 - [Практическая проверка сборок и реальные результаты](docs/QA.md).
 - [Сообщить о проблеме](https://github.com/qwertykk123/ScreenLingo/issues/new?template=bug_report.yml).
@@ -73,4 +73,4 @@ ScreenLingo распознаёт текст в выбранной области
 
 ### English
 
-ScreenLingo is a Windows screenshot translator with OCR and translated text overlays. Download **Setup** for a guided installation with a mandatory destination choice, or **Portable** to extract and run. Python and local models are included. Auto tries Google first, then the included Russian → English model on failure. Select **Local RU → EN** for strictly offline translation. This repository distributes compiled application builds, not ScreenLingo source code.
+ScreenLingo is a Windows screenshot translator with OCR and translated text overlays. Download **Setup** for a guided installation with a mandatory destination choice, or **Portable** to extract and run. Python and local models are included. Auto tries Google first, then the included Russian ↔ English models on failure. Select **Local RU ↔ EN** for strictly offline translation. This repository distributes compiled application builds, not ScreenLingo source code.
