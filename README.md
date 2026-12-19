@@ -2,11 +2,11 @@
   <img src="docs/assets/screenlingo.png" width="88" alt="ScreenLingo">
   <h1>ScreenLingo</h1>
   <p>Выделите область экрана. Прочитайте перевод прямо на изображении.</p>
-  <p><b>Windows 10 / 11 · x64 · 2.10.80</b></p>
+  <p><b>Windows 10 / 11 · x64 · 2.10.81</b></p>
   <p>
-    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.80/ScreenLingo-Setup-2.10.80.exe"><b>Скачать Setup · 14,5 МБ</b></a>
+    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-Lite.exe"><b>Скачать Lite · 30,1 МБ</b></a>
     &nbsp; · &nbsp;
-    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.80/ScreenLingo-2.10.80-Portable.zip"><b>Скачать Portable · 748,2 МБ</b></a>
+    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-2.10.81-Portable.zip"><b>Скачать Portable · 298,1 МБ</b></a>
   </p>
   <p><a href="https://github.com/qwertykk123/ScreenLingo/releases/latest">Файлы релиза и контрольные суммы</a></p>
 </div>
@@ -17,24 +17,26 @@ ScreenLingo распознаёт текст в выбранной области
 
 ## Какую версию скачать
 
-**Setup** подходит для установки на свой компьютер. Скачайте один EXE и выберите нужные направления перевода. Мастер покажет объём загрузки, скачает недостающие файлы и проверит их по SHA-256. Для игр на английском с переводом на русский достаточно одного пакета **Английский → Русский**.
+**Для быстрого старта скачайте [Lite — 30,1 МБ](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-Lite.exe).** Для перевода без интернета выберите EN → RU или Full. Скачайте один файл из таблицы. Дополнительные архивы для этих вариантов не нужны.
 
-| Что выбрать | Вся загрузка при первой установке |
-|---|---:|
-| Setup с распознаванием текста и переводом через интернет | 185 МБ |
-| Setup с локальным переводом с английского на русский | 470 МБ |
-| Setup с обоими языковыми пакетами | 755 МБ |
-| Portable с обоими языковыми пакетами | 748 МБ |
+| Скачать | Размер | Для чего подходит |
+| --- | ---: | --- |
+| [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-Lite.exe) | 30,1 МБ | Перевод через интернет. В режиме «Авто» распознанный текст отправляется в Google. |
+| [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-EN-RU.exe) | 149,2 МБ | Перевод с английского на русский на компьютере. |
+| [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-Full.exe) | 294,2 МБ | Локальный перевод в обе стороны и нейросетевое распознавание для игр. |
+| [Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-2.10.81-Portable.zip) | 298,1 МБ | Полный комплект без установки. Распакуйте ZIP и откройте `ScreenLingo.exe`. |
 
-**Portable** можно перенести на другой компьютер и запустить без установки. Распакуйте архив целиком и откройте `ScreenLingo.exe`. Python входит в обе версии.
+Lite и EN → RU используют распознавание Windows с нужным языковым пакетом или установленный Tesseract. Для мелких игровых шрифтов попробуйте Full.
 
-## Что нового в 2.10.80
+## Что нового в 2.10.81
 
-- Добавить второй язык можно повторным запуском Setup. Совпадающие файлы используются повторно.
-- Проверка обновлений включена по умолчанию. При переходе с 2.10.80 на следующий совместимый выпуск программа сможет получать только изменившиеся файлы. Автоматическая установка включается отдельно.
-- Улучшено расположение перевода рядом с портретами и значками, удаление исходных букв на текстурном фоне и обработка игровых фраз.
+Полный комплект с двумя направлениями перевода и нейросетевым распознаванием теперь занимает 294 МБ при загрузке. Версии Lite, EN → RU и Full устанавливаются без докачки.
 
-[Все изменения и обновление с предыдущей версии](RELEASE_NOTES.md)
+Если нужен свой набор компонентов, скачайте [мастер с выбором пакетов](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81.exe). Он весит 30,3 МБ и показывает объём дополнительной загрузки до установки.
+
+Уже используете 2.10.80? Проверьте обновления в разделе «О программе». Для перехода на более компактную версию вручную выберите отдельную папку.
+
+[История изменений](RELEASE_NOTES.md) · [Инструкция по установке](docs/USAGE.md)
 
 ## Первый перевод
 
@@ -50,7 +52,7 @@ ScreenLingo распознаёт текст в выбранной области
 
 Очень мелкие, размытые, обрезанные или сжатые надписи могут распознаваться с ошибками. Для плотных интерфейсов используйте исходный скриншот в полном разрешении. Увеличение маленькой картинки не восстанавливает потерянные буквы.
 
-Программа отмечает недостаточную читаемость; важные числа, имена и подписи стоит сверять с оригиналом. Перевод не гарантирует сохранение точного смысла каждого технического термина.
+Программа отмечает недостаточную читаемость. Важные числа, имена и подписи стоит сверять с оригиналом. Перевод не гарантирует сохранение точного смысла каждого технического термина.
 
 ## Проверка и помощь
 
@@ -67,8 +69,9 @@ ScreenLingo распознаёт текст в выбранной области
 
 Это публичная страница распространения **готовых сборок**. Исходный код ScreenLingo здесь не публикуется. В архивы не включены настройки, история, снимки, ключи и внутренние материалы разработки.
 
-Открытые сторонние библиотеки и модели сохраняют свои лицензии. Атрибуция, лицензии и сведения о модели находятся в сборке: `THIRD_PARTY_NOTICES.md`, `LICENSES/`, метаданные включённых библиотек.
+Открытые сторонние библиотеки и модели сохраняют свои лицензии. Сведения об авторах и условиях использования собраны в `THIRD_PARTY_NOTICES.md`, папке `LICENSES/` и метаданных включённых библиотек.
+
 
 ### English
 
-Use **Setup** for a guided Windows installation. The 14.5 MB installer downloads the base application and your choice of offline translation packs. **Portable** includes both packs and runs from the extracted folder. Press **Ctrl + Shift + S** to translate a screen region. Auto sends recognized text to Google. Choose **Local RU ↔ EN** with the corresponding pack for offline translation.
+Download **Lite** for online translation, **EN → RU** for local English-to-Russian translation or **Full** for both directions and bundled neural OCR. These installers include their components. Lite and EN → RU require Windows OCR with the appropriate language or an existing Tesseract installation. **Portable** runs from the extracted folder. Press **Ctrl + Shift + S** to translate a screen region. Auto sends recognized text to Google.
