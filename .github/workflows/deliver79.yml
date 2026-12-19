@@ -1,0 +1,33 @@
+name: Publish ScreenLingo 2.10.79
+on:
+  push:
+    branches: ['distribution/windows-2.10.79']
+permissions:
+  contents: read
+concurrency: screenlingo-release-2.10.79
+jobs:
+  deliver:
+    if: github.repository == 'qwertykk123/ScreenLingo'
+    permissions:
+      contents: write
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install HTTP client
+        run: python -m pip install requests
+      - name: Verify portable files and Setup against tested SHA-256 digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u distribute.py assemble
+      - name: Publish verified binaries and check both downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u distribute.py publish
