@@ -4,9 +4,9 @@
 
 Скачайте один установщик для Windows 10 или 11 x64. В каждом уже есть все файлы для выбранного варианта.
 
-- [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-Lite.exe) весит 30,1 МБ. Для перевода текста нужен интернет.
-- [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-EN-RU.exe) весит 149,2 МБ. Подходит для локального перевода английского текста на русский.
-- [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-Full.exe) весит 294,2 МБ. Включает оба направления локального перевода и нейросетевое распознавание для игр.
+- [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.84/ScreenLingo-Setup-2.10.84-Lite.exe) весит 30,8 МБ. Для перевода текста нужен интернет.
+- [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.84/ScreenLingo-Setup-2.10.84-EN-RU.exe) весит 149,9 МБ. Подходит для локального перевода английского текста на русский.
+- [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.84/ScreenLingo-Setup-2.10.84-Full.exe) весит 294,9 МБ. Включает оба направления локального перевода и нейросетевое распознавание для игр.
 
 Lite и EN → RU используют распознавание Windows с установленным языком исходного текста или Tesseract. Если распознавание недоступно или игровой шрифт читается плохо, попробуйте Full.
 
@@ -14,7 +14,7 @@ Lite и EN → RU используют распознавание Windows с у�
 
 ## Выбор отдельных компонентов
 
-[Сетевой мастер](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81.exe) весит 30,3 МБ и содержит базовое приложение. Для дополнительных компонентов он показывает суммарный объём загрузки с учётом общих библиотек. Загрузка начинается по кнопке «Установить». Если соединение прервётся, мастер попробует продолжить с места обрыва в рамках текущей установки.
+[Сетевой мастер](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.84/ScreenLingo-Setup-2.10.84.exe) весит 31,0 МБ и содержит базовое приложение. Для дополнительных компонентов он показывает суммарный объём загрузки с учётом общих библиотек. Загрузка начинается по кнопке «Установить». Если соединение прервётся, мастер попробует продолжить с места обрыва в рамках текущей установки.
 
 Архивы RUNTIME, LOCAL, NEURAL, EN-RU и RU-EN предназначены для сетевого мастера. Для обычной установки их отдельно скачивать не требуется. Чтобы добавить компонент, закройте приложение в трее, снова запустите сетевой мастер и выберите папку программы.
 
@@ -55,7 +55,7 @@ Lite и EN → RU используют распознавание Windows с у�
 В релизе есть `SHA256SUMS.txt`. Сравните SHA-256 скачанного EXE или архива со строкой с тем же именем. Пример команды для PowerShell приведён ниже.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath 'D:\Downloads\ScreenLingo-Setup-2.10.81-Lite.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath 'D:\Downloads\ScreenLingo-Setup-2.10.84-Lite.exe'
 ```
 
 Сборки не имеют цифровой подписи издателя. Контрольные суммы помогают проверить совпадение файла с опубликованным релизом.

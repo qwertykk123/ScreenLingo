@@ -2,11 +2,11 @@
   <img src="docs/assets/screenlingo.png" width="88" alt="ScreenLingo">
   <h1>ScreenLingo</h1>
   <p>Выделите область экрана. Прочитайте перевод прямо на изображении.</p>
-  <p><b>Windows 10 / 11 · x64 · 2.10.81</b></p>
+  <p><b>Windows 10 / 11 · x64 · 2.10.84</b></p>
   <p>
-    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-Lite.exe"><b>Скачать Lite · 30,1 МБ</b></a>
+    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.84/ScreenLingo-Setup-2.10.84-Lite.exe"><b>Скачать Lite · 30,8 МБ</b></a>
     &nbsp; · &nbsp;
-    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-2.10.81-Portable.zip"><b>Скачать Portable · 298,1 МБ</b></a>
+    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.84/ScreenLingo-2.10.84-Portable.zip"><b>Скачать Portable · 302,1 МБ</b></a>
   </p>
   <p><a href="https://github.com/qwertykk123/ScreenLingo/releases/latest">Файлы релиза и контрольные суммы</a></p>
 </div>
@@ -17,24 +17,26 @@ ScreenLingo распознаёт текст в выбранной области
 
 ## Какую версию скачать
 
-**Для быстрого старта скачайте [Lite — 30,1 МБ](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-Lite.exe).** Для перевода без интернета выберите EN → RU или Full. Скачайте один файл из таблицы. Дополнительные архивы для этих вариантов не нужны.
+**Для быстрого старта скачайте [Lite — 30,8 МБ](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.84/ScreenLingo-Setup-2.10.84-Lite.exe).** Для перевода без интернета выберите EN → RU или Full. Скачайте один файл из таблицы. Дополнительные архивы для этих вариантов не нужны.
 
 | Скачать | Размер | Для чего подходит |
 | --- | ---: | --- |
-| [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-Lite.exe) | 30,1 МБ | Перевод через интернет. В режиме «Авто» распознанный текст отправляется в Google. |
-| [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-EN-RU.exe) | 149,2 МБ | Перевод с английского на русский на компьютере. |
-| [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81-Full.exe) | 294,2 МБ | Локальный перевод в обе стороны и нейросетевое распознавание для игр. |
-| [Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-2.10.81-Portable.zip) | 298,1 МБ | Полный комплект без установки. Распакуйте ZIP и откройте `ScreenLingo.exe`. |
+| [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.84/ScreenLingo-Setup-2.10.84-Lite.exe) | 30,8 МБ | Перевод через интернет. В режиме «Авто» распознанный текст отправляется в Google. |
+| [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.84/ScreenLingo-Setup-2.10.84-EN-RU.exe) | 149,9 МБ | Перевод с английского на русский на компьютере. |
+| [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.84/ScreenLingo-Setup-2.10.84-Full.exe) | 294,9 МБ | Локальный перевод в обе стороны и нейросетевое распознавание для игр. |
+| [Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.84/ScreenLingo-2.10.84-Portable.zip) | 302,1 МБ | Полный комплект без установки. Распакуйте ZIP и откройте `ScreenLingo.exe`. |
 
 Lite и EN → RU используют распознавание Windows с нужным языковым пакетом или установленный Tesseract. Для мелких игровых шрифтов попробуйте Full.
 
-## Что нового в 2.10.81
+## Что нового в 2.10.84
 
-Полный комплект с двумя направлениями перевода и нейросетевым распознаванием теперь занимает 294 МБ при загрузке. Версии Lite, EN → RU и Full устанавливаются без докачки.
+Full и Portable повторно распознают мелкие строки на увеличенных участках. Скриншоты с русским и английским текстом теперь переводятся и тогда, когда большинство текста уже на выбранном языке. Включены исправления перекрывающихся заголовков, следов тени текста и наклонных подписей.
 
-Если нужен свой набор компонентов, скачайте [мастер с выбором пакетов](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.81/ScreenLingo-Setup-2.10.81.exe). Он весит 30,3 МБ и показывает объём дополнительной загрузки до установки.
+Для мелкого текста во вложенных окнах выбирайте **Full** или **Portable**. Lite и EN → RU не включают нейросетевой OCR.
 
-Уже используете 2.10.80? Проверьте обновления в разделе «О программе». Для перехода на более компактную версию вручную выберите отдельную папку.
+Если нужен свой набор компонентов, скачайте [мастер с выбором пакетов](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.84/ScreenLingo-Setup-2.10.84.exe). Он весит 31,0 МБ и показывает объём дополнительной загрузки до установки.
+
+Чтобы обновить установленную программу, откройте «О программе» и проверьте обновления. Перед ручной заменой файлов закройте ScreenLingo в трее и сохраните копию папки `data`.
 
 [История изменений](RELEASE_NOTES.md) · [Инструкция по установке](docs/USAGE.md)
 
