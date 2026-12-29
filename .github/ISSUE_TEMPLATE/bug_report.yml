@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: Версия ScreenLingo и Windows
-      placeholder: ScreenLingo 2.10.63, Windows 11 x64
+      placeholder: ScreenLingo 2.10.92, Windows 11 x64
     validations:
       required: true
   - type: dropdown
@@ -14,9 +14,13 @@ body:
     attributes:
       label: Сборка
       options:
-        - Setup
+        - Setup Full
+        - Setup Local
+        - Setup EN-RU
+        - Setup Lite
+        - Сетевой мастер
         - Portable ZIP
-        - Portable RAR
+        - Другая версия
     validations:
       required: true
   - type: textarea
