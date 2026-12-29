@@ -2,11 +2,11 @@
   <img src="docs/assets/screenlingo.png" width="88" alt="ScreenLingo">
   <h1>ScreenLingo</h1>
   <p>Выделите область экрана. Прочитайте перевод прямо на изображении.</p>
-  <p><b>Windows 10 / 11 · x64 · 2.10.94</b></p>
+  <p><b>Windows 10 / 11 · x64 · 2.10.95</b></p>
   <p>
-    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.94/ScreenLingo-Setup-2.10.94-Full.exe"><b>Скачать Full · 251,8 МБ</b></a>
+    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-Setup-2.10.95-Full.exe"><b>Скачать Full · 251,8 МБ</b></a>
     &nbsp; · &nbsp;
-    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.94/ScreenLingo-2.10.94-Portable.zip"><b>Скачать Portable · 298,1 МБ</b></a>
+    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-2.10.95-Portable.zip"><b>Скачать Portable · 298,1 МБ</b></a>
   </p>
   <p><a href="https://github.com/qwertykk123/ScreenLingo/releases/latest">Файлы релиза и контрольные суммы</a></p>
 </div>
@@ -17,28 +17,27 @@ ScreenLingo распознаёт текст в выбранной области
 
 ## Какую версию скачать
 
-**Для быстрого старта скачайте [Lite — 29,9 МБ](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.94/ScreenLingo-Setup-2.10.94-Lite.exe).** Для перевода без интернета выберите EN → RU, Local или Full. Скачайте один файл из таблицы. Дополнительные архивы для этих вариантов не нужны.
+**Для быстрого старта скачайте [Lite — 29,9 МБ](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-Setup-2.10.95-Lite.exe).** Для перевода без интернета выберите EN → RU, Local или Full. Скачайте один файл из таблицы. Дополнительные архивы для этих вариантов не нужны.
 
 | Скачать | Размер | Для чего подходит |
 | --- | ---: | --- |
-| [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.94/ScreenLingo-Setup-2.10.94-Lite.exe) | 29,9 МБ | Перевод через интернет. В режиме «Авто» распознанный текст отправляется в Google. |
-| [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.94/ScreenLingo-Setup-2.10.94-EN-RU.exe) | 130,4 МБ | Перевод с английского на русский на компьютере. |
-| [Local](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.94/ScreenLingo-Setup-2.10.94-Local.exe) | 197,9 МБ | Локальный перевод в обе стороны с распознаванием Windows или Tesseract. |
-| [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.94/ScreenLingo-Setup-2.10.94-Full.exe) | 251,8 МБ | Локальный перевод в обе стороны и нейросетевое распознавание для игр. |
-| [Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.94/ScreenLingo-2.10.94-Portable.zip) | 298,1 МБ | Полный комплект без установки. Распакуйте ZIP и откройте `ScreenLingo.exe`. |
+| [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-Setup-2.10.95-Lite.exe) | 29,9 МБ | Перевод через интернет. В режиме «Авто» распознанный текст отправляется в Google. |
+| [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-Setup-2.10.95-EN-RU.exe) | 130,4 МБ | Перевод с английского на русский на компьютере. |
+| [Local](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-Setup-2.10.95-Local.exe) | 197,9 МБ | Локальный перевод в обе стороны с распознаванием Windows или Tesseract. |
+| [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-Setup-2.10.95-Full.exe) | 251,8 МБ | Локальный перевод в обе стороны и нейросетевое распознавание для игр. |
+| [Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-2.10.95-Portable.zip) | 298,1 МБ | Полный комплект без установки. Распакуйте ZIP и откройте `ScreenLingo.exe`. |
 
 Lite, EN → RU и Local используют распознавание Windows с нужным языковым пакетом или установленный Tesseract. Для мелких игровых шрифтов попробуйте Full.
 
-## Что нового в 2.10.94
+## Что нового в 2.10.95
 
-- **Снимки с уведомлениями.** У заголовка со значком и пояснений теперь общий центр, если хватает места. На однотонном фоне с эмблемой текст распознаётся пакетом. При низкой уверенности применяется обычный детектор.
-- **Перевод системных сообщений.** В режимах «Локально» и «Авто» исправлены формулировки для недоступных сайтов и VPN. Идентификаторы запросов сохраняются.
-- **Время работы.** При автопереводе встроенной рамкой отсчёт начинается с подтверждения области и заканчивается после обновления превью. Ручной повтор измеряется отдельно.
-- **Интерфейс.** Убрана ступенька на границе панели настроек, уточнены контуры камеры, папки и шестерёнки. Подписи светлой темы стали контрастнее.
+- В разделе «О программе» появилась одна кнопка **«Проверить обновления»**. Переключателей автопроверки и автоустановки, выбора архива и поля ссылки на этом экране больше нет.
+- Когда доступно совместимое обновление, выберите **«Обновить сейчас»** или **«При следующем запуске»**. После установки ScreenLingo перезапустится. До выхода отложенное обновление можно отменить.
+- Программа запоминает выбор только для конкретного выпуска. Если версия или индекс изменились, потребуется новое подтверждение. После сбоя автоматических повторов нет.
 
-Если нужен свой набор компонентов, скачайте [мастер с выбором пакетов](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.94/ScreenLingo-Setup-2.10.94.exe). Он весит 30,0 МБ и показывает объём дополнительной загрузки до установки.
+Если нужен свой набор компонентов, скачайте [мастер с выбором пакетов](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-Setup-2.10.95.exe). Он весит 30,0 МБ и показывает объём дополнительной загрузки до установки.
 
-Чтобы обновить установленную программу, откройте «О программе» и проверьте обновления. Перед ручной заменой файлов закройте ScreenLingo в трее и сохраните копию папки `data`.
+После перехода на 2.10.95 прежние переключатели автоматического обновления больше не действуют. Для проверки откройте «Настройки → О программе». Перед ручной заменой файлов закройте ScreenLingo в трее и сохраните копию папки `data`.
 
 [История изменений](RELEASE_NOTES.md) · [Инструкция по установке](docs/USAGE.md)
 

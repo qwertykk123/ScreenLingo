@@ -1,3 +1,13 @@
+# ScreenLingo 2.10.95
+
+[Скачать Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-Setup-2.10.95-Full.exe) · [Скачать Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-2.10.95-Portable.zip) · [Другие сборки](README.md) · [Результаты тестов](docs/QA.md)
+
+- В разделе «О программе» появилась одна кнопка **«Проверить обновления»**. Переключателей автопроверки и автоустановки, выбора архива и поля ссылки на этом экране больше нет.
+- Когда доступно совместимое обновление, выберите **«Обновить сейчас»** или **«При следующем запуске»**. После установки ScreenLingo перезапустится. До выхода отложенное обновление можно отменить.
+- Программа запоминает выбор только для конкретного выпуска. Если версия или индекс изменились, потребуется новое подтверждение. После сбоя автоматических повторов нет.
+
+Обновления проверяются по запросу либо при однократно запланированной установке. Сборки для Windows 10 и 11 x64 без цифровой подписи издателя. Сверяйте контрольные суммы с SHA256SUMS.txt.
+
 # ScreenLingo 2.10.94
 
 [Скачать Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.94/ScreenLingo-Setup-2.10.94-Full.exe) · [Скачать Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.94/ScreenLingo-2.10.94-Portable.zip) · [Другие сборки](README.md) · [Результаты тестов](docs/QA.md)
