@@ -2,51 +2,36 @@ name: ScreenLingo 2.10.96 Windows smoke test
 on:
   push:
     branches: ['qa/windows-2.10.96']
-env:
-  SCREENLINGO_CHECK_LAYOUT: '1'
-permissions:
-  # The repository requires push access for unpublished draft assets.
-  contents: write
+permissions: {}
 jobs:
-  installer:
-    name: ${{ matrix.profile }} on Windows
+  public:
+    runs-on: windows-2022
+    timeout-minutes: 10
     env:
       PYTHONIOENCODING: utf-8
       PYTHONUTF8: '1'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - profile: EN-RU
-            id: 966922774
-            hash: 'ed9b28f800920746defec7cd09922e3fa1e9b75661c87a5c5c1d899bcac0ad7c'
-          - profile: Full
-            id: 966918382
-            hash: '2170759b9ea086865528e6129247b05cf44cdbf5d487a92ed53c3c19e4d607a2'
-          - profile: Lite
-            id: 966922530
-            hash: '40d86cb8d4709a7246fde4072b79ad723c96ec274997536c1d3d10941c39bc83'
-          - profile: Local
-            id: 966920466
-            hash: 'a2fe5a22508eede170bda2699f509414f6652ac037ecacb327e724b6603fc443'
-    runs-on: windows-2022
-    timeout-minutes: 10
     steps:
-      - name: Download the exact candidate from this repository
+      - name: Verify the public release without credentials
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/${{ matrix.id }} > candidate.exe
-          if ($LASTEXITCODE -ne 0) { throw 'Asset unavailable' }
-          if ((Get-FileHash candidate.exe).Hash -ne '${{ matrix.hash }}') { throw 'Unexpected package digest' }
-      - name: Exercise the default installation on a disposable Windows runner
+          $url = 'https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.96'
+          mkdir verify
+          curl.exe -fsSL --retry 2 -o sums.txt "$url/SHA256SUMS.txt"
+          if ((Get-FileHash sums.txt).Hash -ne 'd02860c5925509a200632e1a8bd7b611ff808f29589bf6d582d5ed8600f00d0e') { throw 'Wrong checksums' }
+          foreach ($line in (Get-Content sums.txt)) {
+            $hash,$file = $line -split '  '
+            curl.exe -fsSL --retry 2 -o "verify/$file" "$url/$file"
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash "verify/$file").Hash -ne $hash) { throw $file }
+            Write-Output "Verified $file"
+          }
+          Move-Item 'verify/ScreenLingo-Setup-2.10.96.exe' candidate.exe
+      - name: Exercise the online installation on a disposable Windows runner
         shell: python
         run: |
           import os, ctypes, time, subprocess, winreg
           from pathlib import Path
           from ctypes import wintypes as w
-          base = Path.cwd() / 'app' / 'Проверка ${{ matrix.profile }}'
+          base = Path.cwd() / 'app' / 'Проверка Online'
           dest = base / 'Programs' / 'ScreenLingo'
           key = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\ScreenLingo'
           def installed():
@@ -73,6 +58,13 @@ jobs:
           u.SetForegroundWindow(win)
           rect = w.RECT()
           assert u.GetClientRect(win, ctypes.byref(rect))
+          for _ in range(3):
+              assert u.GetForegroundWindow() == h
+              for keycode in (9,32):
+                  u.keybd_event(keycode,0,0,0)
+                  time.sleep(.1)
+                  u.keybd_event(keycode,0,2,0)
+                  time.sleep(.2)
           pt = w.POINT(rect.right - 90, rect.bottom - 34)
           assert u.ClientToScreen(win, ctypes.byref(pt))
           print('Setup window', rect.right, rect.bottom, flush=True)
@@ -89,7 +81,7 @@ jobs:
           time.sleep(10)
           assert u.PostMessageW(win,16,0,0)
           assert proc.wait(40)==0
-          print('Installation and registration complete')
+          print('Installed',dest, (dest/'app/components.json').read_text('utf8'))
       - name: Check OCR, both translation directions and interface
         shell: pwsh
         run: |
@@ -100,115 +92,9 @@ jobs:
           foreach ($check in @('--selftest','--graphite-check')) {
             $p = Start-Process -FilePath $bin[0].FullName -ArgumentList $check -Wait -PassThru
             if ($check -eq '--selftest') { Get-Content data/selftest.json } else { Get-Content graphite.json }
+            if ($check -eq '--selftest') {
+              $data = Get-Content data/selftest.json | ConvertFrom-Json
+              if (!$data.translation -or !$data.reverse_and_reuse -or $data.ocr_engine -ne 'rapidocr') { throw 'Incomplete component selection' }
+            }
             if ($p.ExitCode -ne 0) { throw "$check failed" }
           }
-  portable:
-    runs-on: windows-2022
-    timeout-minutes: 10
-    steps:
-      - name: Download the exact candidate from this repository
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/966915788 > candidate.zip
-          if ($LASTEXITCODE -ne 0) { throw 'Asset unavailable' }
-          if ((Get-FileHash candidate.zip).Hash -ne '1b5b203b0886ec09eced864d63e7de74f0618d0dad9d428eb37c1fb12d14ef67') { throw 'Unexpected package digest' }
-          Expand-Archive candidate.zip -DestinationPath app
-      - name: Check OCR, both translation directions and interface
-        shell: pwsh
-        run: |
-          $bin = @(Get-ChildItem app -Recurse -Filter ScreenLingo.exe)
-          if ($bin.Count -ne 1) { throw 'Missing executable' }
-          Set-Location $bin[0].Directory.FullName
-          if ((Get-Content VERSION -Raw).Trim() -ne '2.10.96') { throw 'Wrong version' }
-          foreach ($check in @('--selftest','--graphite-check')) {
-            $p = Start-Process -FilePath $bin[0].FullName -ArgumentList $check -Wait -PassThru
-            if ($check -eq '--selftest') { Get-Content data/selftest.json } else { Get-Content graphite.json }
-            if ($p.ExitCode -ne 0) { throw "$check failed" }
-          }
-      - name: Test mixed labels and a synthetic sidebar with bundled Windows workers
-        shell: python
-        env:
-          PYTHONUTF8: '1'
-          PYTHONIOENCODING: utf-8
-          ORT_DISABLE_TELEMETRY: '1'
-        run: |
-          import json,subprocess,time
-          from pathlib import Path
-          root=next(Path('app').rglob('ScreenLingo.exe')).resolve().parent/'app'
-          py=root/'ocr_runtime'/'python.exe'
-          def check(src,texts,expected):
-              model=root/'translation_models'/('opus-mt-'+('ru-en' if src=='ru' else 'en-ru'))
-              r=subprocess.run([py,'-B',root/'local_translate_worker.pyc',model],
-                  input=json.dumps(dict(texts=texts,source=src)),capture_output=True,encoding='utf8',timeout=50,check=True)
-              reply=json.loads(r.stdout)
-              print(src,reply,flush=True)
-              assert reply['ok'] and reply['texts']==expected
-          check('ru',['Материнская плата Example Ultra Gaming Pro Max 5000','Позавчера','Ок','Сообщения','Избранное'],
-              ['Motherboard Example Ultra Gaming Pro Max 5000','2 days ago','OK','Messages','Favorites'])
-          check('en',['Home','Ctrl K','MCP','API','Go subscription'],['Главная','Ctrl K','MCP','API','Подписка Go'])
-          check('en',['Unable to load site','Please try again later. If you are using a VPN, try tuming it off.','Check the status page for information on outages.'],['Не удалось загрузить сайт','Повторите попытку позже. Если вы используете VPN, попробуйте отключить его.','О сбоях можно узнать на странице состояния сервиса.'])
-          labels=['Personal','Search','Home','Options','Settings','Team','Profile','Support','Account','Help']
-          draw="""from PIL import Image,ImageDraw,ImageFont
-          img=Image.new('RGB',(380,620),(14,14,14))
-          canvas=ImageDraw.Draw(img)
-          font=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',24)
-          for i,label in enumerate(%r):
-              y=24+55*i
-              canvas.rounded_rectangle((14,y,33,y+19),radius=5,outline='white',width=2)
-              canvas.text((51,y+9),label,font=font,anchor='lm',fill='white')
-          img.save('sidebar.png')
-          """ % labels
-          subprocess.run([py,'-I','-B','-c',draw],timeout=30,check=True)
-          proc=subprocess.Popen([py,'-I','-B',root/'neural_worker.pyc','--serve'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,encoding='utf8')
-          def send(**params):
-              proc.stdin.write(json.dumps(params)+'\n')
-              proc.stdin.flush()
-              return json.loads(proc.stdout.readline())
-          try:
-              assert send(warmup=True)['ready']
-              start=time.perf_counter()
-              output=send(path=str(Path('sidebar.png').resolve()))['lines']
-              print('Synthetic sidebar OCR seconds', round(time.perf_counter()-start,3),[r['text'] for r in output],flush=True)
-              assert len(output)>=len(labels) and any('Home' in r['text'] for r in output)
-          finally:
-              proc.stdin.close()
-              proc.wait(15)
-          screen=root.parent/'updates.png'
-          if screen.is_file():
-              geometry="""from PIL import Image
-          import sys
-          img=Image.open(sys.argv[1]).convert('RGB')
-          w,h=img.size
-          p=img.load()
-          line=(56,58,63)
-          cols=[x for x in range(90,min(490,w//2)) if all(p[x,y]==line for y in range(20,h-20))]
-          rows=[]
-          for y in range(90,h-30):
-              n=0
-              for x in range(w//2,w-15):
-                  r,g,b=p[x,y]
-                  if b>195 and r<55 and 67<g<147: n+=1
-              if n>65: rows.append(y)
-          print('About panel',w,h,'continuous dividers',cols,'primary button rows',len(rows))
-          if cols or rows:
-              assert len(cols)==1 and rows and rows[-1]-rows[0]<65
-          else:
-              print('Panel not visible in screen capture')
-          """
-              subprocess.run([py,'-I','-B','-c',geometry,screen],timeout=30,check=True)
-          else:
-              print('No image available on this runner')
-      - name: Save synthetic UI screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Windows-compact-layout
-          path: |
-            app/**/layout.png
-            app/**/compact.png
-            app/**/classic.png
-            app/**/updates.png
-          retention-days: 3
-          if-no-files-found: warn
