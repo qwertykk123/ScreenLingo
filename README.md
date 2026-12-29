@@ -2,11 +2,11 @@
   <img src="docs/assets/screenlingo.png" width="88" alt="ScreenLingo">
   <h1>ScreenLingo</h1>
   <p>Выделите область экрана. Прочитайте перевод прямо на изображении.</p>
-  <p><b>Windows 10 / 11 · x64 · 2.10.92</b></p>
+  <p><b>Windows 10 / 11 · x64 · 2.10.93</b></p>
   <p>
-    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.92/ScreenLingo-Setup-2.10.92-Full.exe"><b>Скачать Full · 251,8 МБ</b></a>
+    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.93/ScreenLingo-Setup-2.10.93-Full.exe"><b>Скачать Full · 251,8 МБ</b></a>
     &nbsp; · &nbsp;
-    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.92/ScreenLingo-2.10.92-Portable.zip"><b>Скачать Portable · 298,1 МБ</b></a>
+    <a href="https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.93/ScreenLingo-2.10.93-Portable.zip"><b>Скачать Portable · 298,1 МБ</b></a>
   </p>
   <p><a href="https://github.com/qwertykk123/ScreenLingo/releases/latest">Файлы релиза и контрольные суммы</a></p>
 </div>
@@ -17,26 +17,27 @@ ScreenLingo распознаёт текст в выбранной области
 
 ## Какую версию скачать
 
-**Для быстрого старта скачайте [Lite — 29,9 МБ](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.92/ScreenLingo-Setup-2.10.92-Lite.exe).** Для перевода без интернета выберите EN → RU, Local или Full. Скачайте один файл из таблицы. Дополнительные архивы для этих вариантов не нужны.
+**Для быстрого старта скачайте [Lite — 29,9 МБ](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.93/ScreenLingo-Setup-2.10.93-Lite.exe).** Для перевода без интернета выберите EN → RU, Local или Full. Скачайте один файл из таблицы. Дополнительные архивы для этих вариантов не нужны.
 
 | Скачать | Размер | Для чего подходит |
 | --- | ---: | --- |
-| [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.92/ScreenLingo-Setup-2.10.92-Lite.exe) | 29,9 МБ | Перевод через интернет. В режиме «Авто» распознанный текст отправляется в Google. |
-| [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.92/ScreenLingo-Setup-2.10.92-EN-RU.exe) | 130,4 МБ | Перевод с английского на русский на компьютере. |
-| [Local](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.92/ScreenLingo-Setup-2.10.92-Local.exe) | 197,9 МБ | Локальный перевод в обе стороны с распознаванием Windows или Tesseract. |
-| [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.92/ScreenLingo-Setup-2.10.92-Full.exe) | 251,8 МБ | Локальный перевод в обе стороны и нейросетевое распознавание для игр. |
-| [Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.92/ScreenLingo-2.10.92-Portable.zip) | 298,1 МБ | Полный комплект без установки. Распакуйте ZIP и откройте `ScreenLingo.exe`. |
+| [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.93/ScreenLingo-Setup-2.10.93-Lite.exe) | 29,9 МБ | Перевод через интернет. В режиме «Авто» распознанный текст отправляется в Google. |
+| [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.93/ScreenLingo-Setup-2.10.93-EN-RU.exe) | 130,4 МБ | Перевод с английского на русский на компьютере. |
+| [Local](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.93/ScreenLingo-Setup-2.10.93-Local.exe) | 197,9 МБ | Локальный перевод в обе стороны с распознаванием Windows или Tesseract. |
+| [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.93/ScreenLingo-Setup-2.10.93-Full.exe) | 251,8 МБ | Локальный перевод в обе стороны и нейросетевое распознавание для игр. |
+| [Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.93/ScreenLingo-2.10.93-Portable.zip) | 298,1 МБ | Полный комплект без установки. Распакуйте ZIP и откройте `ScreenLingo.exe`. |
 
 Lite, EN → RU и Local используют распознавание Windows с нужным языковым пакетом или установленный Tesseract. Для мелких игровых шрифтов попробуйте Full.
 
-## Что нового в 2.10.92
+## Что нового в 2.10.93
 
-- **Меньше ожидания при сбоях сети.** Если Google долго не отвечает, «Авто» временно пропускает проблемный адрес на 10 секунд, когда установлена подходящая локальная модель. При явном выборе Google приложение сохраняет выбранный сервис.
-- **Перевод с учётом контекста.** В локальном режиме недавние фразы помогают выбрать значение неоднозначных слов. Улучшены проверки отрицаний и пропущенных фрагментов.
-- **Распознавание и отрисовка.** Улучшена обработка мелких надписей. В подходящих случаях изображение обрабатывается в памяти, а при изменении текста обновляются только затронутые блоки.
-- **Компактнее Full.** Размер установщика уменьшился с 294,9 до 251,8 МБ по сравнению с 2.10.84. Обе локальные модели и RapidOCR остались в комплекте.
+- **Распознавание меню.** На однородном фоне программа выделяет ровные строки и распознаёт их одним пакетом. При низкой уверенности срабатывает обычный детектор. Для крупных страниц повторная проверка мелкого текста учитывает размер самих букв.
+- **Вкладки.** Метки, принятые за отдельные буквы, больше не лишают весь снимок перевода, если распознанные строки точно совпадают с исходным текстом.
+- **Два монитора.** Выпадающий список учитывает положение кнопки и рабочую область её монитора. Исправлено размещение меню и полноэкранного просмотра на экранах слева и выше основного.
+- **Перевод интерфейсов.** Улучшены короткие подписи, сочетания клавиш и названия товаров с латинскими обозначениями. Для цветных меток с белыми буквами сохраняется фон.
+- **Время работы.** При автопереводе таймер учитывает OCR, перевод и подготовку изображения. При ручном повторе отсчёт начинается заново.
 
-Если нужен свой набор компонентов, скачайте [мастер с выбором пакетов](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.92/ScreenLingo-Setup-2.10.92.exe). Он весит 30,0 МБ и показывает объём дополнительной загрузки до установки.
+Если нужен свой набор компонентов, скачайте [мастер с выбором пакетов](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.93/ScreenLingo-Setup-2.10.93.exe). Он весит 30,0 МБ и показывает объём дополнительной загрузки до установки.
 
 Чтобы обновить установленную программу, откройте «О программе» и проверьте обновления. Перед ручной заменой файлов закройте ScreenLingo в трее и сохраните копию папки `data`.
 
