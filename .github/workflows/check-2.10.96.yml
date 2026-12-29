@@ -18,17 +18,17 @@ jobs:
       matrix:
         include:
           - profile: EN-RU
-            id: 966878411
-            hash: 'ed950b52d988f37d4156710f47b682bcb956061b0942cda03edce4cd6efe0990'
+            id: 966922774
+            hash: 'ed9b28f800920746defec7cd09922e3fa1e9b75661c87a5c5c1d899bcac0ad7c'
           - profile: Full
-            id: 966876511
-            hash: '8713fb64246163ac2204e9e057959c0e9375a7eee8849bd8fd3fd657446a3718'
+            id: 966918382
+            hash: '2170759b9ea086865528e6129247b05cf44cdbf5d487a92ed53c3c19e4d607a2'
           - profile: Lite
-            id: 966878178
-            hash: 'bc17318edd3a4d7585eb8db08312542b1091357bd5ca9caf14d78cf2cd652a1d'
+            id: 966922530
+            hash: '40d86cb8d4709a7246fde4072b79ad723c96ec274997536c1d3d10941c39bc83'
           - profile: Local
-            id: 966877332
-            hash: '171f02d0f9b26e76dad2dad5acabb7a4a2e69e0bfb59e1d03a0a6eb20156f672'
+            id: 966920466
+            hash: 'a2fe5a22508eede170bda2699f509414f6652ac037ecacb327e724b6603fc443'
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
@@ -111,9 +111,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/966875256 > candidate.zip
+          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/966915788 > candidate.zip
           if ($LASTEXITCODE -ne 0) { throw 'Asset unavailable' }
-          if ((Get-FileHash candidate.zip).Hash -ne '714486666e9c86833e5d8c0fb7ca324418bc781c10e64f7a64e7813a20527d41') { throw 'Unexpected package digest' }
+          if ((Get-FileHash candidate.zip).Hash -ne '1b5b203b0886ec09eced864d63e7de74f0618d0dad9d428eb37c1fb12d14ef67') { throw 'Unexpected package digest' }
           Expand-Archive candidate.zip -DestinationPath app
       - name: Check OCR, both translation directions and interface
         shell: pwsh
@@ -208,6 +208,7 @@ jobs:
           path: |
             app/**/layout.png
             app/**/compact.png
+            app/**/classic.png
             app/**/updates.png
           retention-days: 3
           if-no-files-found: warn
