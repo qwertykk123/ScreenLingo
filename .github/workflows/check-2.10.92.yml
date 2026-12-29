@@ -1,0 +1,32 @@
+name: ScreenLingo 2.10.92 Windows smoke test
+on:
+  push:
+    branches: ['qa/windows-2.10.92']
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Download the exact candidate from this repository
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/966351306 > candidate.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Asset unavailable' }
+          if ((Get-FileHash candidate.zip).Hash -ne '07b1378116342ba4b203b27bb086ccc0fc8467de763f59944ef1f4c9b13511cd') { throw 'Unexpected package digest' }
+          Expand-Archive candidate.zip -DestinationPath app
+      - name: Check OCR, both translation directions and interface
+        shell: pwsh
+        run: |
+          $bin = @(Get-ChildItem app -Recurse -Filter ScreenLingo.exe)
+          if ($bin.Count -ne 1) { throw 'Missing executable' }
+          Set-Location $bin[0].Directory.FullName
+          if ((Get-Content VERSION -Raw).Trim() -ne '2.10.92') { throw 'Wrong version' }
+          foreach ($check in @('--selftest','--graphite-check')) {
+            $p = Start-Process -FilePath $bin[0].FullName -ArgumentList $check -Wait -PassThru
+            if ($check -eq '--selftest') { Get-Content data/selftest.json } else { Get-Content graphite.json }
+            if ($p.ExitCode -ne 0) { throw "$check failed" }
+          }
