@@ -3,7 +3,8 @@ on:
   push:
     branches: ['qa/windows-2.10.92']
 permissions:
-  contents: read
+  # The repository requires push access for unpublished draft assets.
+  contents: write
 jobs:
   portable:
     runs-on: windows-2022
