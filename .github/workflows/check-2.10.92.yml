@@ -6,7 +6,27 @@ permissions:
   # The repository requires push access for unpublished draft assets.
   contents: write
 jobs:
-  full:
+  installer:
+    name: ${{ matrix.profile }} on Windows
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: EN-RU
+            id: 966354765
+            hash: '36bbf8b17aaab6b119fee00d9e3653982ed42f27eec2bcaaf9123b6f6cf9d933'
+          - profile: Full
+            id: 966350303
+            hash: '46f0aefbb184874d3b1327b2bcd8326bc42319cec98247b6af96230e63218ddf'
+          - profile: Lite
+            id: 966356099
+            hash: '51ddf44211772f8f4598ae66157fd2ac2f3d775473dcaf03b8b9a7b92ce9d1ec'
+          - profile: Local
+            id: 966353078
+            hash: '101eb07f3f8b4d0d98a7276bb35ff60ef1e582fde34d5b007355691742149230'
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
@@ -15,16 +35,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/966350303 > candidate.exe
+          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/${{ matrix.id }} > candidate.exe
           if ($LASTEXITCODE -ne 0) { throw 'Asset unavailable' }
-          if ((Get-FileHash candidate.exe).Hash -ne '46f0aefbb184874d3b1327b2bcd8326bc42319cec98247b6af96230e63218ddf') { throw 'Unexpected package digest' }
-      - name: Exercise the default Full installation on a disposable Windows runner
+          if ((Get-FileHash candidate.exe).Hash -ne '${{ matrix.hash }}') { throw 'Unexpected package digest' }
+      - name: Exercise the default installation on a disposable Windows runner
         shell: python
         run: |
           import os, ctypes, time, subprocess, winreg
           from pathlib import Path
           from ctypes import wintypes as w
-          base = Path.cwd() / 'app' / 'Проверка Full'
+          base = Path.cwd() / 'app' / 'Проверка ${{ matrix.profile }}'
           dest = base / 'Programs' / 'ScreenLingo'
           key = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\ScreenLingo'
           def installed():
@@ -67,7 +87,7 @@ jobs:
           time.sleep(10)
           assert u.PostMessageW(win,16,0,0)
           assert proc.wait(40)==0
-          print('Installed Full in',dest)
+          print('Installation and registration complete')
       - name: Check OCR, both translation directions and interface
         shell: pwsh
         run: |
