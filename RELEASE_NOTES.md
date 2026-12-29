@@ -1,3 +1,13 @@
+# ScreenLingo 2.10.96
+
+[Скачать Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.96/ScreenLingo-Setup-2.10.96-Full.exe) · [Скачать Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.96/ScreenLingo-2.10.96-Portable.zip) · [Другие сборки](README.md) · [Результаты тестов](docs/QA.md)
+
+- В компактном виде история занимает меньше места, а для снимка остаётся больше пространства. Вращающийся логотип сохранён.
+- Нажмите **«Копировать снимок»** рядом с кнопкой сохранения. В буфер попадёт целиком открытый оригинал или снимок с переводом в его полном разрешении. Масштаб предпросмотра на копию не влияет.
+- Чтобы вернуть прежние значки, ширину панелей и миниатюры, выберите **Настройки → Приложение → Вид интерфейса → Классический**. Меняется только оформление. Копирование снимка доступно в обоих вариантах.
+
+Сборки без цифровой подписи издателя. Для проверки используйте SHA256SUMS.txt.
+
 # ScreenLingo 2.10.95
 
 [Скачать Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-Setup-2.10.95-Full.exe) · [Скачать Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.95/ScreenLingo-2.10.95-Portable.zip) · [Другие сборки](README.md) · [Результаты тестов](docs/QA.md)

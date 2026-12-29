@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: Версия ScreenLingo и Windows
-      placeholder: ScreenLingo 2.10.95, Windows 11 x64
+      placeholder: ScreenLingo 2.10.96, Windows 11 x64
     validations:
       required: true
   - type: dropdown
