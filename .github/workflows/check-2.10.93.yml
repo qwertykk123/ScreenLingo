@@ -1,0 +1,174 @@
+name: ScreenLingo 2.10.93 Windows smoke test
+on:
+  push:
+    branches: ['qa/windows-2.10.93']
+permissions:
+  # The repository requires push access for unpublished draft assets.
+  contents: write
+jobs:
+  installer:
+    name: ${{ matrix.profile }} on Windows
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: EN-RU
+            id: 966543562
+            hash: '9347acfe8e2f35899dde25f07c6c4f5dd6ace5f1b97b8b058b5be767352dc9d6'
+          - profile: Full
+            id: 966538957
+            hash: '7ae393f141ca5bd671c2b7bf16c8793e7cf0739fe7176a3fede731a586aca116'
+          - profile: Lite
+            id: 966544019
+            hash: 'f73b74af4d4dec9b110962e280e6c476a065357956f5dd97f91d11011f6b44f3'
+          - profile: Local
+            id: 966541919
+            hash: '1fff10488900f1cf064bcde96a28ba5abf5ca2d4975607ebd593fb237aa0a4c7'
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Download the exact candidate from this repository
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/${{ matrix.id }} > candidate.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Asset unavailable' }
+          if ((Get-FileHash candidate.exe).Hash -ne '${{ matrix.hash }}') { throw 'Unexpected package digest' }
+      - name: Exercise the default installation on a disposable Windows runner
+        shell: python
+        run: |
+          import os, ctypes, time, subprocess, winreg
+          from pathlib import Path
+          from ctypes import wintypes as w
+          base = Path.cwd() / 'app' / 'Проверка ${{ matrix.profile }}'
+          dest = base / 'Programs' / 'ScreenLingo'
+          key = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\ScreenLingo'
+          def installed():
+              try:
+                  with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as k:
+                      return Path(winreg.QueryValueEx(k,'InstallLocation')[0])
+              except FileNotFoundError:
+                  return None
+          assert os.environ['GITHUB_ACTIONS']=='true' and installed() is None
+          base.mkdir(parents=True)
+          u = ctypes.windll.user32
+          u.SetProcessDPIAware()
+          u.FindWindowW.restype = w.HWND
+          assert not u.FindWindowW(None, 'Установка ScreenLingo')
+          proc = subprocess.Popen([str(Path.cwd() / 'candidate.exe')], env=dict(os.environ, LOCALAPPDATA=str(base)))
+          for _ in range(160):
+              assert proc.poll() is None
+              h = u.FindWindowW(None, 'Установка ScreenLingo')
+              if h: break
+              time.sleep(.5)
+          else: raise RuntimeError('No setup window')
+          time.sleep(2)
+          win = w.HWND(h)
+          u.SetForegroundWindow(win)
+          rect = w.RECT()
+          assert u.GetClientRect(win, ctypes.byref(rect))
+          pt = w.POINT(rect.right - 90, rect.bottom - 34)
+          assert u.ClientToScreen(win, ctypes.byref(pt))
+          print('Setup window', rect.right, rect.bottom, flush=True)
+          assert u.SetCursorPos(pt.x, pt.y)
+          time.sleep(.3)
+          assert u.GetForegroundWindow() == h
+          u.mouse_event(2,0,0,0,0)
+          time.sleep(.1)
+          u.mouse_event(4,0,0,0,0)
+          for _ in range(200):
+              if installed()==dest and (dest/'data/.installed').is_file(): break
+              time.sleep(1)
+          else: raise RuntimeError('Installation did not complete')
+          time.sleep(10)
+          assert u.PostMessageW(win,16,0,0)
+          assert proc.wait(40)==0
+          print('Installation and registration complete')
+      - name: Check OCR, both translation directions and interface
+        shell: pwsh
+        run: |
+          $bin = @(Get-ChildItem app -Recurse -Filter ScreenLingo.exe)
+          if ($bin.Count -ne 1) { throw 'Missing executable' }
+          Set-Location $bin[0].Directory.FullName
+          if ((Get-Content VERSION -Raw).Trim() -ne '2.10.93') { throw 'Wrong version' }
+          foreach ($check in @('--selftest','--graphite-check')) {
+            $p = Start-Process -FilePath $bin[0].FullName -ArgumentList $check -Wait -PassThru
+            if ($check -eq '--selftest') { Get-Content data/selftest.json } else { Get-Content graphite.json }
+            if ($p.ExitCode -ne 0) { throw "$check failed" }
+          }
+  portable:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Download the exact candidate from this repository
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/966541013 > candidate.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Asset unavailable' }
+          if ((Get-FileHash candidate.zip).Hash -ne '4c4d7c7a58970aeaae4bacb4ce78a3f0117b427db8533c2d4a3a5bf28347583a') { throw 'Unexpected package digest' }
+          Expand-Archive candidate.zip -DestinationPath app
+      - name: Check OCR, both translation directions and interface
+        shell: pwsh
+        run: |
+          $bin = @(Get-ChildItem app -Recurse -Filter ScreenLingo.exe)
+          if ($bin.Count -ne 1) { throw 'Missing executable' }
+          Set-Location $bin[0].Directory.FullName
+          if ((Get-Content VERSION -Raw).Trim() -ne '2.10.93') { throw 'Wrong version' }
+          foreach ($check in @('--selftest','--graphite-check')) {
+            $p = Start-Process -FilePath $bin[0].FullName -ArgumentList $check -Wait -PassThru
+            if ($check -eq '--selftest') { Get-Content data/selftest.json } else { Get-Content graphite.json }
+            if ($p.ExitCode -ne 0) { throw "$check failed" }
+          }
+      - name: Test mixed labels and a synthetic sidebar with bundled Windows workers
+        shell: python
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+          ORT_DISABLE_TELEMETRY: '1'
+        run: |
+          import json,subprocess,time
+          from pathlib import Path
+          root=next(Path('app').rglob('ScreenLingo.exe')).resolve().parent/'app'
+          py=root/'ocr_runtime'/'python.exe'
+          def check(src,texts,expected):
+              model=root/'translation_models'/('opus-mt-'+('ru-en' if src=='ru' else 'en-ru'))
+              r=subprocess.run([py,'-B',root/'local_translate_worker.pyc',model],
+                  input=json.dumps(dict(texts=texts,source=src)),capture_output=True,encoding='utf8',timeout=50,check=True)
+              reply=json.loads(r.stdout)
+              print(src,reply,flush=True)
+              assert reply['ok'] and reply['texts']==expected
+          check('ru',['Материнская плата Example Ultra Gaming Pro Max 5000','Позавчера','Ок','Сообщения','Избранное'],
+              ['Motherboard Example Ultra Gaming Pro Max 5000','2 days ago','OK','Messages','Favorites'])
+          check('en',['Home','Ctrl K','MCP','API','Go subscription'],['Главная','Ctrl K','MCP','API','Подписка Go'])
+          labels=['Personal','Search','Home','Options','Settings','Team','Profile','Support','Account','Help']
+          draw="""from PIL import Image,ImageDraw,ImageFont
+          img=Image.new('RGB',(380,620),(14,14,14))
+          canvas=ImageDraw.Draw(img)
+          font=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',24)
+          for i,label in enumerate(%r):
+              y=24+55*i
+              canvas.rounded_rectangle((14,y,33,y+19),radius=5,outline='white',width=2)
+              canvas.text((51,y+9),label,font=font,anchor='lm',fill='white')
+          img.save('sidebar.png')
+          """ % labels
+          subprocess.run([py,'-I','-B','-c',draw],timeout=30,check=True)
+          proc=subprocess.Popen([py,'-I','-B',root/'neural_worker.pyc','--serve'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,encoding='utf8')
+          def send(**params):
+              proc.stdin.write(json.dumps(params)+'\n')
+              proc.stdin.flush()
+              return json.loads(proc.stdout.readline())
+          try:
+              assert send(warmup=True)['ready']
+              start=time.perf_counter()
+              output=send(path=str(Path('sidebar.png').resolve()))['lines']
+              print('Synthetic sidebar OCR seconds', round(time.perf_counter()-start,3),[r['text'] for r in output],flush=True)
+              assert len(output)>=len(labels) and any('Home' in r['text'] for r in output)
+          finally:
+              proc.stdin.close()
+              proc.wait(15)
