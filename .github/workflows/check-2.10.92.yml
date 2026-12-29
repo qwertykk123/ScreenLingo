@@ -6,7 +6,7 @@ permissions:
   # The repository requires push access for unpublished draft assets.
   contents: write
 jobs:
-  portable:
+  full:
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
@@ -15,10 +15,59 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/966351306 > candidate.zip
+          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/966350303 > candidate.exe
           if ($LASTEXITCODE -ne 0) { throw 'Asset unavailable' }
-          if ((Get-FileHash candidate.zip).Hash -ne '07b1378116342ba4b203b27bb086ccc0fc8467de763f59944ef1f4c9b13511cd') { throw 'Unexpected package digest' }
-          Expand-Archive candidate.zip -DestinationPath app
+          if ((Get-FileHash candidate.exe).Hash -ne '46f0aefbb184874d3b1327b2bcd8326bc42319cec98247b6af96230e63218ddf') { throw 'Unexpected package digest' }
+      - name: Exercise the default Full installation on a disposable Windows runner
+        shell: python
+        run: |
+          import os, ctypes, time, subprocess, winreg
+          from pathlib import Path
+          from ctypes import wintypes as w
+          base = Path.cwd() / 'app' / 'Проверка Full'
+          dest = base / 'Programs' / 'ScreenLingo'
+          key = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\ScreenLingo'
+          def installed():
+              try:
+                  with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as k:
+                      return Path(winreg.QueryValueEx(k,'InstallLocation')[0])
+              except FileNotFoundError:
+                  return None
+          assert os.environ['GITHUB_ACTIONS']=='true' and installed() is None
+          base.mkdir(parents=True)
+          u = ctypes.windll.user32
+          u.SetProcessDPIAware()
+          u.FindWindowW.restype = w.HWND
+          assert not u.FindWindowW(None, 'Установка ScreenLingo')
+          proc = subprocess.Popen([str(Path.cwd() / 'candidate.exe')], env=dict(os.environ, LOCALAPPDATA=str(base)))
+          for _ in range(160):
+              assert proc.poll() is None
+              h = u.FindWindowW(None, 'Установка ScreenLingo')
+              if h: break
+              time.sleep(.5)
+          else: raise RuntimeError('No setup window')
+          time.sleep(2)
+          win = w.HWND(h)
+          u.SetForegroundWindow(win)
+          rect = w.RECT()
+          assert u.GetClientRect(win, ctypes.byref(rect))
+          pt = w.POINT(rect.right - 90, rect.bottom - 34)
+          assert u.ClientToScreen(win, ctypes.byref(pt))
+          print('Setup window', rect.right, rect.bottom, flush=True)
+          assert u.SetCursorPos(pt.x, pt.y)
+          time.sleep(.3)
+          assert u.GetForegroundWindow() == h
+          u.mouse_event(2,0,0,0,0)
+          time.sleep(.1)
+          u.mouse_event(4,0,0,0,0)
+          for _ in range(200):
+              if installed()==dest and (dest/'data/.installed').is_file(): break
+              time.sleep(1)
+          else: raise RuntimeError('Installation did not complete')
+          time.sleep(10)
+          assert u.PostMessageW(win,16,0,0)
+          assert proc.wait(40)==0
+          print('Installed Full in',dest)
       - name: Check OCR, both translation directions and interface
         shell: pwsh
         run: |
