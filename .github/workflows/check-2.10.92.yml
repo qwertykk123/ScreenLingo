@@ -2,49 +2,36 @@ name: ScreenLingo 2.10.92 Windows smoke test
 on:
   push:
     branches: ['qa/windows-2.10.92']
-permissions:
-  # The repository requires push access for unpublished draft assets.
-  contents: write
+permissions: {}
 jobs:
-  installer:
-    name: ${{ matrix.profile }} on Windows
+  public:
+    runs-on: windows-2022
+    timeout-minutes: 10
     env:
       PYTHONIOENCODING: utf-8
       PYTHONUTF8: '1'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - profile: EN-RU
-            id: 966354765
-            hash: '36bbf8b17aaab6b119fee00d9e3653982ed42f27eec2bcaaf9123b6f6cf9d933'
-          - profile: Full
-            id: 966350303
-            hash: '46f0aefbb184874d3b1327b2bcd8326bc42319cec98247b6af96230e63218ddf'
-          - profile: Lite
-            id: 966356099
-            hash: '51ddf44211772f8f4598ae66157fd2ac2f3d775473dcaf03b8b9a7b92ce9d1ec'
-          - profile: Local
-            id: 966353078
-            hash: '101eb07f3f8b4d0d98a7276bb35ff60ef1e582fde34d5b007355691742149230'
-    runs-on: windows-2022
-    timeout-minutes: 10
     steps:
-      - name: Download the exact candidate from this repository
+      - name: Verify the public release without credentials
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/${{ matrix.id }} > candidate.exe
-          if ($LASTEXITCODE -ne 0) { throw 'Asset unavailable' }
-          if ((Get-FileHash candidate.exe).Hash -ne '${{ matrix.hash }}') { throw 'Unexpected package digest' }
-      - name: Exercise the default installation on a disposable Windows runner
+          $url = 'https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.92'
+          mkdir verify
+          curl.exe -fsSL --retry 2 -o sums.txt "$url/SHA256SUMS.txt"
+          if ((Get-FileHash sums.txt).Hash -ne '902377e08583460df104502e13211598fab2cdc87435ca2020f63ad6d9fc2825') { throw 'Wrong checksums' }
+          foreach ($line in (Get-Content sums.txt)) {
+            $hash,$file = $line -split '  '
+            curl.exe -fsSL --retry 2 -o "verify/$file" "$url/$file"
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash "verify/$file").Hash -ne $hash) { throw $file }
+            Write-Output "Verified $file"
+          }
+          Move-Item 'verify/ScreenLingo-Setup-2.10.92.exe' candidate.exe
+      - name: Exercise the online installation on a disposable Windows runner
         shell: python
         run: |
           import os, ctypes, time, subprocess, winreg
           from pathlib import Path
           from ctypes import wintypes as w
-          base = Path.cwd() / 'app' / 'Проверка ${{ matrix.profile }}'
+          base = Path.cwd() / 'app' / 'Проверка Online'
           dest = base / 'Programs' / 'ScreenLingo'
           key = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\ScreenLingo'
           def installed():
@@ -71,6 +58,13 @@ jobs:
           u.SetForegroundWindow(win)
           rect = w.RECT()
           assert u.GetClientRect(win, ctypes.byref(rect))
+          for _ in range(3):
+              assert u.GetForegroundWindow() == h
+              for keycode in (9,32):
+                  u.keybd_event(keycode,0,0,0)
+                  time.sleep(.1)
+                  u.keybd_event(keycode,0,2,0)
+                  time.sleep(.2)
           pt = w.POINT(rect.right - 90, rect.bottom - 34)
           assert u.ClientToScreen(win, ctypes.byref(pt))
           print('Setup window', rect.right, rect.bottom, flush=True)
@@ -87,7 +81,7 @@ jobs:
           time.sleep(10)
           assert u.PostMessageW(win,16,0,0)
           assert proc.wait(40)==0
-          print('Installation and registration complete')
+          print('Installed',dest, (dest/'app/components.json').read_text('utf8'))
       - name: Check OCR, both translation directions and interface
         shell: pwsh
         run: |
@@ -98,5 +92,9 @@ jobs:
           foreach ($check in @('--selftest','--graphite-check')) {
             $p = Start-Process -FilePath $bin[0].FullName -ArgumentList $check -Wait -PassThru
             if ($check -eq '--selftest') { Get-Content data/selftest.json } else { Get-Content graphite.json }
+            if ($check -eq '--selftest') {
+              $data = Get-Content data/selftest.json | ConvertFrom-Json
+              if (!$data.translation -or !$data.reverse_and_reuse -or $data.ocr_engine -ne 'rapidocr') { throw 'Incomplete component selection' }
+            }
             if ($p.ExitCode -ne 0) { throw "$check failed" }
           }
