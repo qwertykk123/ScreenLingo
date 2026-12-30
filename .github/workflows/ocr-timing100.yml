@@ -82,7 +82,7 @@ jobs:
           ciphertext=subprocess.check_output(['gh','api','-H','Accept: application/octet-stream','repos/'+repo+'/releases/assets/'+str(asset['id'])],timeout=45)
           assert 'sha256:'+hashlib.sha256(ciphertext).hexdigest()==asset['digest']
           content=SealedBox(key).decrypt(ciphertext)
-          assert hashlib.sha256(content).hexdigest()=='ccd20cadbcf61b4f5680470a74962b0214f89aa84cb6ab5bae35e4321152ce3d'
+          assert hashlib.sha256(content).hexdigest()=='756ebb51ffbbd06cf36dea2c24abfaee643b6a4a72dbf44057f8d517744d8c86'
           with zipfile.ZipFile(io.BytesIO(content)) as z:
               assert all(not Path(n).is_absolute() and '..' not in Path(n).parts for n in z.namelist())
               z.extractall('case')
@@ -157,6 +157,11 @@ jobs:
         run: |
           $bin=Resolve-Path 'package/ScreenLingo-2.10.100-Portable/app/ocr_runtime/python.exe'
           $faults = 0
+          $testRoot=Resolve-Path 'package/ScreenLingo-2.10.100-Portable'
+          foreach ($n in @("START.cmd","check_gpu100.py","page.png")) { Copy-Item "case/$n" $testRoot }
+          & "$testRoot/START.cmd" --ci
+          if ($LASTEXITCODE -ne 0) { $faults++ }
+          Remove-Item -LiteralPath "$testRoot/page.png" -Force
           foreach ($n in @("bridgecheck","mtpower","ortidle")) {
             & $bin -I -B "case/$n.py"
             if ($LASTEXITCODE -ne 0) { $faults++ }
