@@ -1,10 +1,10 @@
 # Установка и работа со ScreenLingo
 
-## Как попробовать 2.10.101
+## Первый запуск 2.10.101
 
-Стабильная версия — **2.10.98**. Для проверки DirectML выберите [Portable 2.10.101](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-2.10.101-Portable.zip) или [Full 2.10.101](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101-Full.exe). Проверьте файл по [контрольным суммам этого выпуска](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/SHA256SUMS.txt).
+Стабильная версия — **2.10.101**. Для распознавания с DirectML выберите [Portable 2.10.101](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-2.10.101-Portable.zip) или [Full 2.10.101](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101-Full.exe). Проверьте файл по [контрольным суммам этого выпуска](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/SHA256SUMS.txt).
 
-1. Завершите работающий ScreenLingo через значок в трее. Распакуйте Portable целиком или установите Full в отдельную пустую папку. Для независимой проверки оставьте прежнюю папку `data` на месте.
+1. Завершите работающий ScreenLingo через значок в трее. Распакуйте Portable целиком или установите Full в отдельную пустую папку. Если хотите сохранить прежнюю установку отдельно, оставьте её папку `data` на месте.
 2. Откройте `ScreenLingo.exe`. Для перевода без сети выберите **«Локально RU ↔ EN»** и нужное направление. В режиме перевода «Авто» распознанный текст может отправляться в Google.
 3. Нажмите **Ctrl + Shift + S**, выделите область и сравните «Оригинал» и «Перевод». Первая попытка сразу после запуска может занять больше времени, пока загружаются модели.
 
@@ -23,12 +23,12 @@ $env:SCREENLINGO_OCR_GPU = 'off'
 
 ## Установка одним файлом
 
-Ниже приведены установщики стабильной версии 2.10.98 для Windows 10 и 11 x64. В каждом уже есть все файлы для выбранного варианта.
+Ниже приведены установщики стабильной версии 2.10.101 для Windows 10 и 11 x64. В каждом уже есть все файлы для выбранного варианта.
 
-- [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.98/ScreenLingo-Setup-2.10.98-Lite.exe) весит 29,9 МБ. Для перевода текста нужен интернет.
-- [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.98/ScreenLingo-Setup-2.10.98-EN-RU.exe) весит 130,4 МБ. Подходит для локального перевода английского текста на русский.
-- [Local](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.98/ScreenLingo-Setup-2.10.98-Local.exe) весит 198,0 МБ. Для перевода без интернета установлены обе модели RU ↔ EN.
-- [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.98/ScreenLingo-Setup-2.10.98-Full.exe) весит 251,8 МБ. Включает оба направления локального перевода и нейросетевое распознавание для игр.
+- [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101-Lite.exe) весит 29,9 МБ. Для перевода текста нужен интернет.
+- [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101-EN-RU.exe) весит 130,5 МБ. Подходит для локального перевода английского текста на русский.
+- [Local](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101-Local.exe) весит 198,0 МБ. Для перевода без интернета установлены обе модели RU ↔ EN.
+- [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101-Full.exe) весит 269,3 МБ. Включает оба направления локального перевода и нейросетевое распознавание для игр.
 
 Lite, EN → RU и Local используют распознавание Windows с установленным языком исходного текста или Tesseract. Если распознавание недоступно или игровой шрифт читается плохо, попробуйте Full.
 
@@ -36,7 +36,7 @@ Lite, EN → RU и Local используют распознавание Windows
 
 ## Выбор отдельных компонентов
 
-[Сетевой мастер](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.98/ScreenLingo-Setup-2.10.98.exe) весит 30,0 МБ и содержит базовое приложение. Для дополнительных компонентов он показывает суммарный объём загрузки с учётом общих библиотек. Загрузка начинается по кнопке «Установить». Если соединение прервётся, мастер попробует продолжить с места обрыва в рамках текущей установки.
+[Сетевой мастер](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101.exe) весит 30,1 МБ и содержит базовое приложение. Для дополнительных компонентов он показывает суммарный объём загрузки с учётом общих библиотек. Загрузка начинается по кнопке «Установить». Если соединение прервётся, мастер попробует продолжить с места обрыва в рамках текущей установки.
 
 Архивы RUNTIME, LOCAL, NEURAL, EN-RU и RU-EN предназначены для сетевого мастера. Для обычной установки их отдельно скачивать не требуется. Чтобы добавить компонент, закройте приложение в трее, снова запустите сетевой мастер и выберите папку программы.
 
@@ -44,7 +44,7 @@ Lite, EN → RU и Local используют распознавание Windows
 
 ## Portable
 
-Скачайте [Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.98/ScreenLingo-2.10.98-Portable.zip) (298,3 МБ). Распакуйте ZIP **полностью** в папку с правом записи. Запускайте `ScreenLingo.exe` из распакованной папки. Переносить нужно весь каталог, включая `app/`, `_internal/`, `VERSION` и лицензии.
+Скачайте [Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-2.10.101-Portable.zip) (322,6 МБ). Распакуйте ZIP **полностью** в папку с правом записи. Запускайте `ScreenLingo.exe` из распакованной папки. Переносить нужно весь каталог, включая `app/`, `_internal/`, `VERSION` и лицензии.
 
 Установщик, Python и права администратора для обычного запуска не нужны. При перемещении запущенной программы сначала завершите её, затем перенесите папку целиком. Настройки и история хранятся в `data/` рядом с EXE.
 
@@ -100,10 +100,10 @@ Lite, EN → RU и Local используют распознавание Windows
 
 ## Как проверить скачанный файл
 
-В релизе есть `SHA256SUMS.txt`. Сравните SHA-256 скачанного EXE или архива со строкой с тем же именем. Пример команды для PowerShell приведён ниже.
+В релизе есть `SHA256SUMS.txt`. Сравните SHA-256 скачанного EXE или архива со строкой с тем же именем. Для проверки Lite откройте PowerShell в папке загрузки и выполните команду.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath 'D:\Downloads\ScreenLingo-Setup-2.10.98-Lite.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\ScreenLingo-Setup-2.10.101-Lite.exe'
 ```
 
 Сборки не имеют цифровой подписи издателя. Контрольные суммы помогают проверить совпадение файла с опубликованным релизом.
