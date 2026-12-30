@@ -78,7 +78,7 @@ jobs:
           ciphertext=subprocess.check_output(['gh','api','-H','Accept: application/octet-stream','repos/'+repo+'/releases/assets/'+str(asset['id'])],timeout=45)
           assert 'sha256:'+hashlib.sha256(ciphertext).hexdigest()==asset['digest']
           content=SealedBox(key).decrypt(ciphertext)
-          assert hashlib.sha256(content).hexdigest()=='d6ad2ea21587b857d0c628599f40ac7e5fc224ed3948288e833ebe913a5b5bef'
+          assert hashlib.sha256(content).hexdigest()=='791536a6cd00adc3d5994649e5dd98c18d92ebab18dffff5ae4ce300904948f1'
           with zipfile.ZipFile(io.BytesIO(content)) as z:
               assert all(not Path(n).is_absolute() and '..' not in Path(n).parts for n in z.namelist())
               z.extractall('case')
@@ -160,6 +160,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'OCR profile failed' }
           & $bin -I -B case/mtp.py
           if ($LASTEXITCODE -ne 0) { throw 'MT profile failed' }
+          & $bin -I -B case/mtp4.py
+          if ($LASTEXITCODE -ne 0) { throw 'MT4 profile failed' }
       - name: Remove local inputs and history
         if: always()
         shell: pwsh
