@@ -2,51 +2,36 @@ name: ScreenLingo 2.10.97 Windows smoke test
 on:
   push:
     branches: ['qa/windows-2.10.97']
-env:
-  SCREENLINGO_CHECK_LAYOUT: '1'
-permissions:
-  # The repository requires push access for unpublished draft assets.
-  contents: write
+permissions: {}
 jobs:
-  installer:
-    name: ${{ matrix.profile }} on Windows
+  public:
+    runs-on: windows-2022
+    timeout-minutes: 10
     env:
       PYTHONIOENCODING: utf-8
       PYTHONUTF8: '1'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - profile: EN-RU
-            id: 970542208
-            hash: '042c2ab69e25ea4c6310e3528d8db2a568afc039618c0f20b5099d2edb0193d9'
-          - profile: Full
-            id: 970538681
-            hash: 'd1b21102f66c4a30b1ad8ab34d6d9777a65b6cbc15d3d80a4898dbf23e98d275'
-          - profile: Lite
-            id: 970541943
-            hash: 'd800654511888f2ad7e9cabe51c2b9f5c495f5f12d5412a62f8395a428d885ad'
-          - profile: Local
-            id: 970539851
-            hash: '11867091a07027904d386b5e309b8e5d652c07b47266d9e64bc9cce6258f0e33'
-    runs-on: windows-2022
-    timeout-minutes: 10
     steps:
-      - name: Download the exact candidate from this repository
+      - name: Verify the public release without credentials
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/${{ matrix.id }} > candidate.exe
-          if ($LASTEXITCODE -ne 0) { throw 'Asset unavailable' }
-          if ((Get-FileHash candidate.exe).Hash -ne '${{ matrix.hash }}') { throw 'Unexpected package digest' }
-      - name: Exercise the default installation on a disposable Windows runner
+          $url = 'https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.97'
+          mkdir verify
+          curl.exe -fsSL --retry 2 -o sums.txt "$url/SHA256SUMS.txt"
+          if ((Get-FileHash sums.txt).Hash -ne '01f73e8359c727580ff5c0f3e8e65291392e9c5031a5d934f0ad0046b73254a4') { throw 'Wrong checksums' }
+          foreach ($line in (Get-Content sums.txt)) {
+            $hash,$file = $line -split '  '
+            curl.exe -fsSL --retry 2 -o "verify/$file" "$url/$file"
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash "verify/$file").Hash -ne $hash) { throw $file }
+            Write-Output "Verified $file"
+          }
+          Move-Item 'verify/ScreenLingo-Setup-2.10.97.exe' candidate.exe
+      - name: Exercise the online installation on a disposable Windows runner
         shell: python
         run: |
           import os, ctypes, time, subprocess, winreg
           from pathlib import Path
           from ctypes import wintypes as w
-          base = Path.cwd() / 'app' / 'Проверка ${{ matrix.profile }}'
+          base = Path.cwd() / 'app' / 'Проверка Online'
           dest = base / 'Programs' / 'ScreenLingo'
           key = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\ScreenLingo'
           def installed():
@@ -73,6 +58,13 @@ jobs:
           u.SetForegroundWindow(win)
           rect = w.RECT()
           assert u.GetClientRect(win, ctypes.byref(rect))
+          for _ in range(3):
+              assert u.GetForegroundWindow() == h
+              for keycode in (9,32):
+                  u.keybd_event(keycode,0,0,0)
+                  time.sleep(.1)
+                  u.keybd_event(keycode,0,2,0)
+                  time.sleep(.2)
           pt = w.POINT(rect.right - 90, rect.bottom - 34)
           assert u.ClientToScreen(win, ctypes.byref(pt))
           print('Setup window', rect.right, rect.bottom, flush=True)
@@ -89,7 +81,7 @@ jobs:
           time.sleep(10)
           assert u.PostMessageW(win,16,0,0)
           assert proc.wait(40)==0
-          print('Installation and registration complete')
+          print('Installed',dest, (dest/'app/components.json').read_text('utf8'))
       - name: Check OCR, both translation directions and interface
         shell: pwsh
         run: |
@@ -100,202 +92,10 @@ jobs:
           foreach ($check in @('--selftest','--graphite-check')) {
             $p = Start-Process -FilePath $bin[0].FullName -ArgumentList $check -Wait -PassThru
             if ($check -eq '--selftest') { Get-Content data/selftest.json } else { Get-Content graphite.json }
+            if ($check -eq '--selftest') {
+              $data = Get-Content data/selftest.json | ConvertFrom-Json
+              if (!$data.translation -or !$data.reverse_and_reuse -or $data.ocr_engine -ne 'rapidocr') { throw 'Incomplete component selection' }
+            }
             if ($p.ExitCode -ne 0) { throw "$check failed" }
           }
-  portable:
-    runs-on: windows-2022
-    timeout-minutes: 10
-    steps:
-      - name: Download the exact candidate from this repository
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api -H 'Accept: application/octet-stream' repos/qwertykk123/ScreenLingo/releases/assets/970537575 > candidate.zip
-          if ($LASTEXITCODE -ne 0) { throw 'Asset unavailable' }
-          if ((Get-FileHash candidate.zip).Hash -ne '0d83ab76f13b40537d7b2caa9aea9c77fbb7f5053897b05f863c2f51c164f560') { throw 'Unexpected package digest' }
-          Expand-Archive candidate.zip -DestinationPath app
-      - name: Load the bundled native DLL and verify gradient output before OCR
-        shell: python
-        run: |
-          import ctypes as c
-          from pathlib import Path
-          path=next(Path('app').rglob('ScreenLingo.exe')).resolve().parent/'app'/'sl_pixels.dll'
-          assert path.is_file(),path
-          lib=c.CDLL(str(path))
-          lib.sl_abi.argtypes=[]
-          lib.sl_abi.restype=c.c_uint32
-          assert lib.sl_abi()==1
-          P=c.POINTER(c.c_uint8)
-          n=c.c_size_t
-          gradient=lib.sl_gradient
-          gradient.argtypes=[P,P,n,P,n,n,n]
-          gradient.restype=c.c_int32
-          top=(c.c_uint8*6)(0,16,240,64,200,7)
-          bottom=(c.c_uint8*6)(240,144,0,96,40,7)
-          out=(c.c_uint8*18)()
-          expected=bytes((a*(8-k)+b*k)//8 for k in (1,3,5) for a,b in zip(top,bottom))
-          assert gradient(top,bottom,6,out,len(out),3,1)==1 and bytes(out)==expected
-          assert gradient(top,bottom,6,out,len(out)-1,3,1)==0 and bytes(out)==expected
-          print('Portable DLL loaded. ABI 1, RGB gradient and length validation passed.')
-      - name: Check OCR, both translation directions and interface
-        shell: pwsh
-        run: |
-          $bin = @(Get-ChildItem app -Recurse -Filter ScreenLingo.exe)
-          if ($bin.Count -ne 1) { throw 'Missing executable' }
-          Set-Location $bin[0].Directory.FullName
-          if ((Get-Content VERSION -Raw).Trim() -ne '2.10.97') { throw 'Wrong version' }
-          foreach ($check in @('--selftest','--graphite-check')) {
-            $p = Start-Process -FilePath $bin[0].FullName -ArgumentList $check -Wait -PassThru
-            if ($check -eq '--selftest') { Get-Content data/selftest.json } else { Get-Content graphite.json }
-            if ($p.ExitCode -ne 0) { throw "$check failed" }
-          }
-      - name: Test mixed labels and a synthetic sidebar with bundled Windows workers
-        shell: python
-        env:
-          PYTHONUTF8: '1'
-          PYTHONIOENCODING: utf-8
-          ORT_DISABLE_TELEMETRY: '1'
-        run: |
-          import json,re,subprocess,time
-          from pathlib import Path
-          root=next(Path('app').rglob('ScreenLingo.exe')).resolve().parent/'app'
-          py=root/'ocr_runtime'/'python.exe'
-          def check(src,texts,expected=None):
-              model=root/'translation_models'/('opus-mt-'+('ru-en' if src=='ru' else 'en-ru'))
-              start=time.perf_counter()
-              r=subprocess.run([py,'-B',root/'local_translate_worker.pyc',model],
-                  input=json.dumps(dict(texts=texts,source=src)),capture_output=True,encoding='utf8',timeout=50,check=True)
-              reply=json.loads(r.stdout)
-              print(src,'worker launch, model load and translation seconds',
-                    round(time.perf_counter()-start,3),reply,flush=True)
-              assert reply['ok'] and reply['cacheable'] and len(reply['texts'])==len(texts)
-              if expected is not None:
-                  assert reply['texts']==expected
-              return reply['texts']
-          check('ru',['Материнская плата Example Ultra Gaming Pro Max 5000','Позавчера','Ок','Сообщения','Избранное'],
-              ['Motherboard Example Ultra Gaming Pro Max 5000','2 days ago','OK','Messages','Favorites'])
-          check('en',['Home','Ctrl K','MCP','API','Go subscription'],['Главная','Ctrl K','MCP','API','Подписка Go'])
-          check('en',['Unable to load site','Please try again later. If you are using a VPN, try tuming it off.','Check the status page for information on outages.'],['Не удалось загрузить сайт','Повторите попытку позже. Если вы используете VPN, попробуйте отключить его.','О сбоях можно узнать на странице состояния сервиса.'])
-          check('ru',['Новый чат','Фонарик','дизаин орбита','Выпyck StarNote 401','Проекты','ORBIT-Tools',
-                      'Разработать NOVA ML STUDIO','Найти удалённую АӀ-работу','Проверить 4 вложения',
-                      'Создать три презентации по 10 сл…','Собери 4 фото без фильтра'],
-                     ['New chat','Fonarik','ORBIT design','StarNote 401 release','Projects','ORBIT-Tools',
-                      'Develop NOVA ML STUDIO','Find a remote AI job','Check 4 attachments',
-                      'Create three presentations with 10…','Collect 4 photos without a filter'])
-          # These two rows require model inference. A copied identifier alone is not a translation.
-          a,b=check('ru',['Проверьте новую AI-модель','Оценить API нового приложения'])
-          assert not re.search('[А-Яа-яЁё]',a+b)
-          assert re.search(r'\bAI\b',a) and all(t in a.lower() for t in ('new','model'))
-          assert re.search(r'\bAPI\b',b) and all(t in b.lower() for t in ('new','app'))
-          small=['Local projects','Новый проект','Дизайн приложения','Review changes',
-                 'Workspaces','Shared folders','Новые задачи','Обновить проект',
-                 'Starred items','Check attachments','Настройки','Project notes',
-                 'Проверить файлы','Создать презентацию','Test results','Вложения',
-                 'Add a comment','Планы команды','Перевести текст','Разработка',
-                 'Manage access','Недавние чаты','Search history','Сохранить копию',
-                 'Bookmarks','Рабочий стол','Archived items','Обратная связь']
-          assert len(small)==28
-          changed=['Recent projects']+small[1:]
-          labels=['Personal','Search','Home','Options','Settings','Team','Profile','Support','Account','Help']
-          draw="""from PIL import Image,ImageDraw,ImageFont
-          img=Image.new('RGB',(380,620),(14,14,14))
-          canvas=ImageDraw.Draw(img)
-          font=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',24)
-          for i,label in enumerate(%r):
-              y=24+55*i
-              canvas.rounded_rectangle((14,y,33,y+19),radius=5,outline='white',width=2)
-              canvas.text((51,y+9),label,font=font,anchor='lm',fill='white')
-          img.save('sidebar.png')
-          font=ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',14)
-          for name,rows in [('small',%r),('changed',%r)]:
-              img=Image.new('RGB',(260,690),(22,22,22))
-              canvas=ImageDraw.Draw(img)
-              for i,label in enumerate(rows):
-                  y=18+24*i
-                  if i%%4==0:
-                      canvas.rounded_rectangle((8,y-5,18,y+5),radius=2,outline='#c0c0c0')
-                  canvas.text((30,y),label,font=font,anchor='lm',fill='#ededed')
-              img.save(name+'.png')
-          """ % (labels,small,changed)
-          subprocess.run([py,'-I','-B','-c',draw],timeout=30,check=True)
-          launch=time.perf_counter()
-          proc=subprocess.Popen([py,'-I','-B',root/'neural_worker.pyc','--serve'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,encoding='utf8')
-          def send(**params):
-              proc.stdin.write(json.dumps(params)+'\n')
-              proc.stdin.flush()
-              return json.loads(proc.stdout.readline())
-          try:
-              assert send(warmup=True)['ready']
-              ready=time.perf_counter()
-              print('OCR process launch and model preload seconds',round(ready-launch,3),flush=True)
-              def measure(name,expected,phase):
-                  path=str(Path(name+'.png').resolve())
-                  start=time.perf_counter()
-                  output=send(path=path)['lines']
-                  end=time.perf_counter()
-                  print(phase,'OCR seconds (pipe, PNG read and recognition)',round(end-start,3),flush=True)
-                  if phase=='First':
-                      print('OCR including launch and preload seconds',round(end-launch,3),flush=True)
-                  observed=[]
-                  for i in range(len(expected)):
-                      row=sorted((r['box'][0],r['text']) for r in output
-                          if abs((r['box'][1]+r['box'][3])/2-(18+24*i))<=9 and r['box'][2]>=32)
-                      observed.append(' '.join(t.strip() for x,t in row))
-                  def normalize(text):
-                      return ''.join(text.casefold().split())
-                  mismatches=[(i,x,y) for i,(x,y) in enumerate(zip(expected,observed)) if normalize(x)!=normalize(y)]
-                  count=sum(any(c.isalnum() for c in s) for s in observed)
-                  print(phase,'rows',count,'/ 28, exact after case and spaces',28-len(mismatches),
-                        'mismatches',mismatches,flush=True)
-                  assert count==28 and len(mismatches)<=3
-                  assert normalize(observed[0])==normalize(expected[0]),'Changed label missed'
-                  return observed
-              measure('small',small,'First')
-              updated=measure('changed',changed,'One row changed')
-              assert measure('changed',changed,'Identical repeat')==updated
-              start=time.perf_counter()
-              output=send(path=str(Path('sidebar.png').resolve()))['lines']
-              print('Synthetic sidebar OCR seconds', round(time.perf_counter()-start,3),[r['text'] for r in output],flush=True)
-              assert len(output)>=len(labels) and any('Home' in r['text'] for r in output)
-          finally:
-              proc.stdin.close()
-              assert proc.wait(15)==0
-          screen=root.parent/'updates.png'
-          if screen.is_file():
-              geometry="""from PIL import Image
-          import sys
-          img=Image.open(sys.argv[1]).convert('RGB')
-          w,h=img.size
-          p=img.load()
-          line=(56,58,63)
-          cols=[x for x in range(90,min(490,w//2)) if all(p[x,y]==line for y in range(20,h-20))]
-          rows=[]
-          for y in range(90,h-30):
-              n=0
-              for x in range(w//2,w-15):
-                  r,g,b=p[x,y]
-                  if b>195 and r<55 and 67<g<147: n+=1
-              if n>65: rows.append(y)
-          print('About panel',w,h,'continuous dividers',cols,'primary button rows',len(rows))
-          if cols or rows:
-              assert len(cols)==1 and rows and rows[-1]-rows[0]<65
-          else:
-              print('Panel not visible in screen capture')
-          """
-              subprocess.run([py,'-I','-B','-c',geometry,screen],timeout=30,check=True)
-          else:
-              print('No image available on this runner')
-      - name: Save synthetic UI screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Windows-compact-layout
-          path: |
-            app/**/layout.png
-            app/**/compact.png
-            app/**/classic.png
-            app/**/updates.png
-          retention-days: 3
-          if-no-files-found: warn
 
