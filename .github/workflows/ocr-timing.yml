@@ -78,7 +78,7 @@ jobs:
           ciphertext=subprocess.check_output(['gh','api','-H','Accept: application/octet-stream','repos/'+repo+'/releases/assets/'+str(asset['id'])],timeout=45)
           assert 'sha256:'+hashlib.sha256(ciphertext).hexdigest()==asset['digest']
           content=SealedBox(key).decrypt(ciphertext)
-          assert hashlib.sha256(content).hexdigest()=='3b7cb842ceeb85a873c994cff7d9737a39d144715fed8fdd6eeaf03ed868b9bf'
+          assert hashlib.sha256(content).hexdigest()=='d6ad2ea21587b857d0c628599f40ac7e5fc224ed3948288e833ebe913a5b5bef'
           with zipfile.ZipFile(io.BytesIO(content)) as z:
               assert all(not Path(n).is_absolute() and '..' not in Path(n).parts for n in z.namelist())
               z.extractall('case')
@@ -151,6 +151,15 @@ jobs:
               if i==1 and all(trials):
                   break
           assert len(trials)==12 and not any(trials)
+      - name: Compare exact OCR and translation outputs with different CPU schedules
+        if: always() && steps.sealed.outcome == 'success'
+        shell: pwsh
+        run: |
+          $bin = Resolve-Path 'package/ScreenLingo-2.10.99-Portable/app/ocr_runtime/python.exe'
+          & $bin -I -B case/ocrbench.py
+          if ($LASTEXITCODE -ne 0) { throw 'OCR profile failed' }
+          & $bin -I -B case/mtp.py
+          if ($LASTEXITCODE -ne 0) { throw 'MT profile failed' }
       - name: Remove local inputs and history
         if: always()
         shell: pwsh
