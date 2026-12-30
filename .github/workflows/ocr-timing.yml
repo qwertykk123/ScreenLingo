@@ -78,7 +78,7 @@ jobs:
           ciphertext=subprocess.check_output(['gh','api','-H','Accept: application/octet-stream','repos/'+repo+'/releases/assets/'+str(asset['id'])],timeout=45)
           assert 'sha256:'+hashlib.sha256(ciphertext).hexdigest()==asset['digest']
           content=SealedBox(key).decrypt(ciphertext)
-          assert hashlib.sha256(content).hexdigest()=='0fcaeef58de741589357403a1fc579b84181e1070c60def207d56bd7318d7d63'
+          assert hashlib.sha256(content).hexdigest()=='3b7cb842ceeb85a873c994cff7d9737a39d144715fed8fdd6eeaf03ed868b9bf'
           with zipfile.ZipFile(io.BytesIO(content)) as z:
               assert all(not Path(n).is_absolute() and '..' not in Path(n).parts for n in z.namelist())
               z.extractall('case')
@@ -108,18 +108,54 @@ jobs:
               assert resp.status==204
           print('Removed temporary draft')
 
-      - name: Validate uncached readings and compare CPU configurations
+      - name: Verify the two desktop packages with network access disabled for both apps
         if: always() && steps.sealed.outcome == 'success'
         shell: pwsh
         run: |
-          $bin = Resolve-Path 'package/ScreenLingo-2.10.98-Portable/app/ocr_runtime/python.exe'
-          & $bin -I -B case/bench.py
-          if ($LASTEXITCODE -ne 0) { throw 'Profile could not be collected' }
+          $dest='package/ScreenLingo-2.10.99-Portable'
+          Copy-Item 'package/ScreenLingo-2.10.98-Portable' -Destination $dest -Recurse
+          foreach ($n in @("VERSION","README.txt","ScreenLingo.exe")) { Copy-Item "case/$n" $dest -Force }
+          Copy-Item "case/ScreenLingo.exe" "$dest/Tools.exe" -Force
+          foreach ($n in @("neural_worker.pyc","local_translate_worker.pyc")) { Copy-Item "case/$n" "$dest/app" -Force }
+          if ((Get-Content "$dest/VERSION" -Raw).Trim() -ne '2.10.99') { throw 'Incorrect candidate' }
+          foreach ($item in (Get-ChildItem $dest -Filter *.exe -Recurse)) {
+            New-NetFirewallRule -DisplayName "Offline candidate $($item.Name)" -Direction Outbound -Program $item.FullName -Action Block -Profile Any -ErrorAction Stop | Out-Null
+          }
+          Get-FileHash "$dest/ScreenLingo.exe" | Format-List Hash
+      - name: Compare release to first visible translated frame and check content equality
+        shell: python
+        run: |
+          import sys,subprocess,os,time
+          from pathlib import Path
+          page=Path('case/page.png').resolve()
+          probe=Path('case/probe.py').resolve()
+          assert (page.exists() and probe.exists())
+          trials=[]
+          for i,order in enumerate([(98,99),(99,98),(98,99),(99,98),(99,99),(99,99)]):
+              mode='early' if i==0 else 'shortcut'
+              for which,version in enumerate(order):
+                  env=dict(os.environ,TRANSLATE_ENGINE="local",ORT_DISABLE_TELEMETRY="1")
+                  if i==4:
+                      env["SCREENLINGO_OCR_STRIPS"]=["serial","parallel"][which]
+                      env["SCREENLINGO_OCR_THREADS"]="4"
+                      env["SCREENLINGO_OCR_ARENA"]="1"
+                      env["SCREENLINGO_MT_WORKERS"]="2"
+                  if i==5:
+                      env["SCREENLINGO_MT_WORKERS"]=["1","2"][which]
+                  exe=Path(f'package/ScreenLingo-2.10.{version}-Portable/ScreenLingo.exe').resolve()
+                  assert exe.exists() and not (exe.parent/'data').exists()
+                  result=subprocess.run([sys.executable,'-B',probe,exe,page,mode],timeout=115,env=env)
+                  print('Trial',i+1,version,'exit',result.returncode,flush=True)
+                  trials.append(result.returncode)
+                  time.sleep(.65)
+              if i==1 and all(trials):
+                  break
+          assert len(trials)==12 and not any(trials)
       - name: Remove local inputs and history
         if: always()
         shell: pwsh
         run: |
           Get-Process ScreenLingo -ErrorAction SilentlyContinue | Stop-Process -Force
-          foreach ($folder in @('case','package/ScreenLingo-2.10.98-Portable/data')) {
+          foreach ($folder in @('case','package/ScreenLingo-2.10.98-Portable/data','package/ScreenLingo-2.10.99-Portable/data')) {
             if (Test-Path -LiteralPath $folder) { Remove-Item -Recurse -Force -LiteralPath $folder }
           }
