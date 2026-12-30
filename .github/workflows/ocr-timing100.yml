@@ -1,0 +1,172 @@
+name: ScreenLingo local engine performance
+on:
+  push:
+    branches: ['qa/ocr-timing-100']
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'qwertykk123/ScreenLingo' && github.actor == github.repository_owner
+    runs-on: windows-2022
+    timeout-minutes: 17
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: '1'
+      SCREENLINGO_BENCH_RESOURCES: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Prepare desktop instrumentation
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies and verify desktop
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: --quiet PyNaCl==1.6.2 Pillow==11.3.0 psutil==6.1.1
+          if ($LASTEXITCODE -ne 0) { throw "test dependencies failed" }
+          python -c "import tkinter,nacl.public; from PIL import ImageGrab; print('Desktop',ImageGrab.grab().size)"
+      - name: Verify the exact published Windows Portable build
+        shell: pwsh
+        run: |
+          curl.exe -fsSL --retry 2 -o bench.zip 'https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.99/ScreenLingo-2.10.99-Portable.zip'
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash bench.zip).Hash -ne 'c8bb2f3097c96055e20665f83f1122eb8bffcb35b71cfc038cfa083aed3e81a2') { throw 'Incorrect Portable build' }
+          python -m zipfile -e bench.zip package
+          if ($LASTEXITCODE -ne 0) { throw 'Unpack failed' }
+          $dir = Resolve-Path 'package/ScreenLingo-2.10.99-Portable'
+          if ((Get-Content "$dir/VERSION" -Raw).Trim() -ne '2.10.99') { throw 'Wrong version' }
+          $files = @(Get-ChildItem $dir -Filter *.exe -Recurse)
+          if ($files.Count -lt 2) { throw 'Program missing' }
+          foreach ($item in $files) {
+            New-NetFirewallRule -DisplayName "Offline test $($item.Name)" -Direction Outbound -Program $item.FullName -Action Block -Profile Any -ErrorAction Stop | Out-Null
+          }
+          Write-Host "Outbound rule for $($files.Count) portable executables"
+          python -m pip download --only-binary=:all: --platform win_amd64 --python-version 3.13 --abi cp313 --implementation cp --no-deps onnxruntime-directml==1.24.4 -d wheel
+          if ($LASTEXITCODE -ne 0) { throw 'Wheel unavailable' }
+          Get-CimInstance Win32_VideoController | Select-Object Name
+          Get-CimInstance Win32_Processor | Select-Object Name,NumberOfLogicalProcessors
+      - name: Receive one-time sealed test input on this runner only
+        id: sealed
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import os,subprocess,time,json,sys,hashlib,io,zipfile
+          from pathlib import Path
+          from nacl.public import PrivateKey, SealedBox
+          from urllib.request import Request,urlopen
+          repo=os.environ['GITHUB_REPOSITORY']
+          assert repo=='qwertykk123/ScreenLingo'
+          route='https://api.github.com/repos/'+repo+'/releases'
+          def api(suffix='',method='GET',form=None):
+              req=Request(route+suffix,method=method,headers={'Accept':'application/vnd.github+json','Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},data=json.dumps(form).encode() if form else None)
+              with urlopen(req, timeout=30) as resp:
+                  return json.load(resp) if method!='DELETE' else None
+          identity=os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+          tag='temporary-bench-'+identity
+          key=PrivateKey.generate()
+          title='Transient encrypted test '+bytes(key.public_key).hex()
+          draft=api('','POST',dict(tag_name=tag,target_commitish=os.environ['GITHUB_SHA'],name=title,draft=True,body="Temporary sealed input for this disposable test only. Do not publish."))
+          suffix='/'+str(draft['id'])
+          assert draft['draft'] and draft['name']==title and draft['tag_name']==tag
+          Path('own.json').write_text(json.dumps([suffix,tag,title]))
+          limit=time.monotonic()+360
+          while time.monotonic()<limit:
+              assets=api(suffix+'/assets')
+              found=[a for a in assets if a['name']=='bench-'+os.environ['GITHUB_RUN_ID']+'.bin' and a['state']=='uploaded' and a['size']<14000000]
+              if found:
+                  break
+              time.sleep(5)
+          else:
+              raise TimeoutError('No sealed input')
+          asset=found[0]
+          ciphertext=subprocess.check_output(['gh','api','-H','Accept: application/octet-stream','repos/'+repo+'/releases/assets/'+str(asset['id'])],timeout=45)
+          assert 'sha256:'+hashlib.sha256(ciphertext).hexdigest()==asset['digest']
+          content=SealedBox(key).decrypt(ciphertext)
+          assert hashlib.sha256(content).hexdigest()=='ccd20cadbcf61b4f5680470a74962b0214f89aa84cb6ab5bae35e4321152ce3d'
+          with zipfile.ZipFile(io.BytesIO(content)) as z:
+              assert all(not Path(n).is_absolute() and '..' not in Path(n).parts for n in z.namelist())
+              z.extractall('case')
+          print("Temporary input authenticated. No screen captures in logs or artifacts.")
+
+      - name: Discard this run's temporary unpublished staging area
+        if: always()
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import os,json,re
+          from pathlib import Path
+          from urllib.request import Request,urlopen
+          if not Path('own.json').is_file():
+              raise SystemExit()
+          base='https://api.github.com/repos/qwertykk123/ScreenLingo/releases'
+          suffix,tag,title=json.loads(Path('own.json').read_text())
+          assert re.fullmatch(r'/[0-9]+',suffix)
+          assert tag=='temporary-bench-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+          headers={'Authorization':'Bearer '+os.environ['GH_TOKEN']}
+          with urlopen(Request(base+suffix,headers=headers)) as resp:
+              obj=json.load(resp)
+          assert obj['draft'] and obj['tag_name']==tag and obj['name']==title and obj['author']['login']=='github-actions[bot]'
+          assert all(a['name']=='bench-'+os.environ['GITHUB_RUN_ID']+'.bin' for a in obj['assets'])
+          with urlopen(Request(base+suffix,headers=headers,method='DELETE')) as resp:
+              assert resp.status==204
+          print('Removed temporary draft')
+
+      - name: Verify the two desktop packages with network access disabled for both apps
+        if: always() && steps.sealed.outcome == 'success'
+        shell: pwsh
+        run: |
+          $dest='package/ScreenLingo-2.10.100-Portable'
+          Copy-Item 'package/ScreenLingo-2.10.99-Portable' -Destination $dest -Recurse
+          foreach ($n in @("VERSION","PUBLIC_FILES.json","README.txt","ScreenLingo.exe")) { Copy-Item "case/$n" $dest -Force }
+          Copy-Item "case/ScreenLingo.exe" "$dest/Tools.exe" -Force
+          foreach ($n in @("neural_worker.pyc","local_translate_worker.pyc")) { Copy-Item "case/$n" "$dest/app" -Force }
+          if ((Get-Content "$dest/VERSION" -Raw).Trim() -ne '2.10.100') { throw 'Incorrect candidate' }
+          foreach ($item in (Get-ChildItem $dest -Filter *.exe -Recurse)) {
+            New-NetFirewallRule -DisplayName "Offline candidate $($item.Name)" -Direction Outbound -Program $item.FullName -Action Block -Profile Any -ErrorAction Stop | Out-Null
+          }
+          Copy-Item "case/sl_dml_bridge.pyc" "$dest/app/ocr_runtime/Lib/site-packages" -Force
+          python -I -B case/runtimecheck.py $dest
+          if ($LASTEXITCODE -ne 0) { throw 'Runtime verification failed' }
+          Get-FileHash "$dest/ScreenLingo.exe" | Format-List Hash
+      - name: Compare release to first visible translated frame and check content equality
+        shell: python
+        run: |
+          import sys,subprocess,os,time
+          from pathlib import Path
+          page=Path('case/page.png').resolve()
+          probe=Path('case/probe.py').resolve()
+          assert (page.exists() and probe.exists())
+          trials=[]
+          for i,order in enumerate([(99,100),(100,99),(99,100),(100,99)]):
+              mode='early' if i==0 else 'shortcut'
+              for which,version in enumerate(order):
+                  env=dict(os.environ,TRANSLATE_ENGINE="local",ORT_DISABLE_TELEMETRY="1")
+                  exe=Path(f'package/ScreenLingo-2.10.{version}-Portable/ScreenLingo.exe').resolve()
+                  assert exe.exists() and not (exe.parent/'data').exists()
+                  result=subprocess.run([sys.executable,'-B',probe,exe,page,mode],timeout=115,env=env)
+                  print('Trial',i+1,version,'exit',result.returncode,flush=True)
+                  trials.append(result.returncode)
+                  time.sleep(.65)
+              if i==1 and all(trials):
+                  break
+          assert len(trials)==8 and not any(trials)
+      - name: Check PP-OCR transport, fallback and scheduling
+        if: always() && steps.sealed.outcome == 'success'
+        shell: pwsh
+        run: |
+          $bin=Resolve-Path 'package/ScreenLingo-2.10.100-Portable/app/ocr_runtime/python.exe'
+          $faults = 0
+          foreach ($n in @("bridgecheck","mtpower","ortidle")) {
+            & $bin -I -B "case/$n.py"
+            if ($LASTEXITCODE -ne 0) { $faults++ }
+          }
+          if ($faults -ne 0) { throw "Probe failures $faults" }
+      - name: Remove local inputs and history
+        if: always()
+        shell: pwsh
+        run: |
+          Get-Process ScreenLingo -ErrorAction SilentlyContinue | Stop-Process -Force
+          foreach ($folder in @('case','package/ScreenLingo-2.10.99-Portable/data','package/ScreenLingo-2.10.100-Portable/data')) {
+            if (Test-Path -LiteralPath $folder) { Remove-Item -Recurse -Force -LiteralPath $folder }
+          }
