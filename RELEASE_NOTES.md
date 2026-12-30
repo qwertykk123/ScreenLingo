@@ -1,26 +1,34 @@
 # ScreenLingo 1.0 — стабильная версия
 
-[Скачать Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101-Full.exe) · [Скачать Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-2.10.101-Portable.zip) · [Все файлы 1.0](https://github.com/qwertykk123/ScreenLingo/releases/tag/v2.10.101) · [Какую сборку выбрать](README.md)
+[Скачать Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-Setup-2.10.102-Full.exe) · [Скачать Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-2.10.102-Portable.zip) · [Все файлы 1.0](https://github.com/qwertykk123/ScreenLingo/releases/tag/v2.10.102) · [Какую сборку выбрать](README.md)
+
+- В заголовке окна, разделе «О программе», меню в трее и мастере установки теперь указано **ScreenLingo 1.0**. Установщик использует это же название в списке приложений Windows.
+- В уведомлениях об обновлении программа сообщает, доступна ли установка, запланирована ли она на следующий запуск или потребовался откат.
+- Проверка обновлений использует технический номер сборки. Если в приложении отображается **2.10.101**, выберите «Настройки → О программе → Проверить обновления». Новая сборка **2.10.102** после установки показывает версию **1.0**.
+
+[Инструкция по установке](docs/USAGE.md) · [Условия проверок и история замеров](docs/QA.md)
+
+## Файлы ScreenLingo 1.0
+
+Номер сборки в именах загрузок — **2.10.102**. В выпуске 13 файлов. Для обычного запуска выберите один установщик или Portable.
+
+| Назначение | Файлы |
+| --- | --- |
+| Установщики с готовым набором компонентов | [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-Setup-2.10.102-Lite.exe), [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-Setup-2.10.102-EN-RU.exe), [Local](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-Setup-2.10.102-Local.exe), [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-Setup-2.10.102-Full.exe) |
+| Установка с выбором компонентов | [Сетевой мастер](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-Setup-2.10.102.exe) |
+| Запуск без установки | [Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-2.10.102-Portable.zip) |
+| Компоненты для сетевого мастера | [RUNTIME](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-2.10.102-RUNTIME.zip), [LOCAL](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-2.10.102-LOCAL.zip), [NEURAL](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-2.10.102-NEURAL.zip), [EN-RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-2.10.102-EN-RU.zip), [RU-EN](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-2.10.102-RU-EN.zip) |
+| Индекс обновления | [Update.json](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/ScreenLingo-2.10.102-Update.json) |
+| Проверка загрузки | [SHA256SUMS.txt](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.102/SHA256SUMS.txt) |
+
+# ScreenLingo 1.0 — предыдущая сборка 2.10.101
+
+[Файлы этого выпуска](https://github.com/qwertykk123/ScreenLingo/releases/tag/v2.10.101) · [Результаты испытаний](docs/QA.md)
 
 - В Full и Portable видеокарта через DirectML может искать области текста и распознавать строки. При выделении области программа заранее готовит детектор. Для некоторых документов достаточно определить границы строк по изображению без запуска детектора.
 - Часть строк сверяется на CPU. При расхождении результатов, нехватке видеопамяти или сбое DirectML доступно распознавание на процессоре. После простоя детектор освобождает выделенную ему видеопамять.
 - Во время локального перевода программа может заранее определить размеры шрифта и подготовить фон. Окончательное расположение текста рассчитывается с учётом полученного перевода.
 - Исправлено определение толщины штрихов на небольших панелях при отрисовке в масштабе 2×. Обычный текст мог становиться полужирным.
-
-Для проверки без установки распакуйте Portable в отдельную папку. [Инструкция и запуск с распознаванием на CPU](docs/USAGE.md) · [Проверки выпуска и лабораторные замеры](docs/QA.md).
-
-## Файлы ScreenLingo 1.0
-
-Номер сборки в приложении и именах файлов — **2.10.101**. В выпуске 13 файлов. Для обычного запуска выберите один установщик или Portable.
-
-| Назначение | Файлы |
-| --- | --- |
-| Установщики с готовым набором компонентов | [Lite](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101-Lite.exe), [EN → RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101-EN-RU.exe), [Local](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101-Local.exe), [Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101-Full.exe) |
-| Установка с выбором компонентов | [Сетевой мастер](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-Setup-2.10.101.exe) |
-| Запуск без установки | [Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-2.10.101-Portable.zip) |
-| Компоненты для сетевого мастера | [RUNTIME](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-2.10.101-RUNTIME.zip), [LOCAL](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-2.10.101-LOCAL.zip), [NEURAL](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-2.10.101-NEURAL.zip), [EN-RU](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-2.10.101-EN-RU.zip), [RU-EN](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-2.10.101-RU-EN.zip) |
-| Индекс обновления | [Update.json](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/ScreenLingo-2.10.101-Update.json) |
-| Проверка загрузки | [SHA256SUMS.txt](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.101/SHA256SUMS.txt) |
 
 # ScreenLingo 2.10.98
 
