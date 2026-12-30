@@ -1,4 +1,4 @@
-name: ScreenLingo 2.10.98 desktop timing
+name: ScreenLingo 2.10.97 and 2.10.98 desktop timing
 on:
   push:
     branches: ['qa/desktop-measure-98']
@@ -39,6 +39,22 @@ jobs:
             New-NetFirewallRule -DisplayName "Offline test $($item.Name)" -Direction Outbound -Program $item.FullName -Action Block -Profile Any -ErrorAction Stop | Out-Null
           }
           Write-Host "Outbound rule for $($files.Count) portable executables"
+          curl.exe -fsSL --retry 2 -o bench.zip 'https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.97/ScreenLingo-2.10.97-Portable.zip'
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash bench.zip).Hash -ne '0d83ab76f13b40537d7b2caa9aea9c77fbb7f5053897b05f863c2f51c164f560') { throw 'Incorrect Portable build' }
+          curl.exe -fsSL --retry 2 -o sums.txt 'https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.97/SHA256SUMS.txt'
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash sums.txt).Hash -ne '01f73e8359c727580ff5c0f3e8e65291392e9c5031a5d934f0ad0046b73254a4') { throw 'Incorrect release checksums' }
+          if (-not (Select-String -Quiet -Path sums.txt -Pattern '^0d83ab76f13b40537d7b2caa9aea9c77fbb7f5053897b05f863c2f51c164f560 +[*]?ScreenLingo-2[.]10[.]97-Portable[.]zip')) { throw 'Portable not in release checksums' }
+          python -m zipfile -e bench.zip package
+          if ($LASTEXITCODE -ne 0) { throw 'Unpack failed' }
+          $dir = Resolve-Path 'package/ScreenLingo-2.10.97-Portable'
+          if ((Get-Content "$dir/VERSION" -Raw).Trim() -ne '2.10.97') { throw 'Wrong version' }
+          $files = @(Get-ChildItem $dir -Filter *.exe -Recurse)
+          if ($files.Count -lt 2) { throw 'Program missing' }
+          foreach ($item in $files) {
+            New-NetFirewallRule -DisplayName "Offline test $($item.Name)" -Direction Outbound -Program $item.FullName -Action Block -Profile Any -ErrorAction Stop | Out-Null
+          }
+          Write-Host "Outbound rule for $($files.Count) portable executables"
+          Get-CimInstance Win32_Processor | Select-Object Name,NumberOfLogicalProcessors
       - name: Receive one-time sealed test input on this runner only
         id: sealed
         shell: python
@@ -77,7 +93,7 @@ jobs:
           ciphertext=subprocess.check_output(['gh','api','-H','Accept: application/octet-stream','repos/'+repo+'/releases/assets/'+str(asset['id'])],timeout=45)
           assert 'sha256:'+hashlib.sha256(ciphertext).hexdigest()==asset['digest']
           content=SealedBox(key).decrypt(ciphertext)
-          assert hashlib.sha256(content).hexdigest()=='cae08d9814aa8bce62ca5d4fdb2189a934511b998732dc585d6f64e89aee5894'
+          assert hashlib.sha256(content).hexdigest()=='626c905766ac05bfef36443ade8c37070d53dde18c3b44d786dfeaaa55af0016'
           with zipfile.ZipFile(io.BytesIO(content)) as z:
               assert all(not Path(n).is_absolute() and '..' not in Path(n).parts for n in z.namelist())
               z.extractall('case')
@@ -140,33 +156,34 @@ jobs:
           ''',encoding="utf-8")
           original=subprocess.run([sys.executable,'-B','checks.py','baseline'],timeout=125)
           current=subprocess.run([sys.executable,'-B','checks.py','tests'],timeout=125)
-          assert current.returncode==0
+          assert original.returncode==0 and current.returncode==0
       - name: Measure selection mouse-up to the first translated image on the desktop
         if: always() && steps.sealed.outcome == 'success'
         shell: python
         run: |
           import sys,subprocess,os,time,json,statistics,shutil
           from pathlib import Path
-          exe=Path('package/ScreenLingo-2.10.98-Portable/ScreenLingo.exe').resolve()
           page=Path('case/page.png').resolve()
           probe=Path('case/probe.py').resolve()
-          assert exe.exists() and page.exists() and probe.exists()
-          times=[]
-          for i in range(3):
-              if (exe.parent/'data').exists():
-                  shutil.rmtree(exe.parent/'data')
-              result=subprocess.run([sys.executable,'-B',probe,exe,page],timeout=115,env={**os.environ,'TRANSLATE_ENGINE':'local','ORT_DISABLE_TELEMETRY':'1'})
-              print('Trial',i+1,'exit',result.returncode,flush=True)
-              times.append(result.returncode)
-              if i==1 and all(times):
+          assert page.exists() and probe.exists()
+          trials=[]
+          for i,order in enumerate([(97,98),(98,97),(97,98),(98,97)]):
+              mode='early' if i==0 else 'shortcut'
+              for version in order:
+                  exe=Path(f'package/ScreenLingo-2.10.{version}-Portable/ScreenLingo.exe').resolve()
+                  assert exe.exists() and not (exe.parent/'data').exists()
+                  result=subprocess.run([sys.executable,'-B',probe,exe,page,mode],timeout=115,env={**os.environ,'TRANSLATE_ENGINE':'local','ORT_DISABLE_TELEMETRY':'1'})
+                  print('Trial',i+1,version,'exit',result.returncode,flush=True)
+                  trials.append(result.returncode)
+                  time.sleep(1)
+              if i==1 and all(trials):
                   break
-              time.sleep(1)
-          assert times.count(0)>=1
+          assert len(trials)==8 and not any(trials)
       - name: Remove local inputs and history
         if: always()
         shell: pwsh
         run: |
           Get-Process ScreenLingo -ErrorAction SilentlyContinue | Stop-Process -Force
-          foreach ($folder in @('case','package/ScreenLingo-2.10.98-Portable/data')) {
+          foreach ($folder in @('case','package/ScreenLingo-2.10.98-Portable/data','package/ScreenLingo-2.10.97-Portable/data')) {
             if (Test-Path -LiteralPath $folder) { Remove-Item -Recurse -Force -LiteralPath $folder }
           }
