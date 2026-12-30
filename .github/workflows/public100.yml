@@ -1,0 +1,101 @@
+name: ScreenLingo 2.10.100 downloads and setup
+on:
+  push:
+    branches: ['qa/verify-public-2.10.100']
+permissions: {}
+jobs:
+  public:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: '1'
+    steps:
+      - name: Verify the public release without credentials
+        shell: pwsh
+        run: |
+          $url = 'https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.100'
+          mkdir verify
+          curl.exe -fsSL --retry 2 -o sums.txt "$url/SHA256SUMS.txt"
+          if ((Get-FileHash sums.txt).Hash -ne '7c83a9675c4f67ef2d4ce1041646dd74ddc4a67601114fb8661b9d5c512ed867') { throw 'Wrong checksums' }
+          foreach ($line in (Get-Content sums.txt)) {
+            $hash,$file = $line -split '  '
+            curl.exe -fsSL --retry 2 -o "verify/$file" "$url/$file"
+            if ($LASTEXITCODE -ne 0 -or (Get-FileHash "verify/$file").Hash -ne $hash) { throw $file }
+            Write-Output "Verified $file"
+          }
+          Move-Item 'verify/ScreenLingo-Setup-2.10.100.exe' candidate.exe
+      - name: Exercise the online installation on a disposable Windows runner
+        shell: python
+        run: |
+          import os, ctypes, time, subprocess, winreg
+          from pathlib import Path
+          from ctypes import wintypes as w
+          base = Path.cwd() / 'app' / 'Проверка Online'
+          dest = base / 'Programs' / 'ScreenLingo'
+          key = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\ScreenLingo'
+          def installed():
+              try:
+                  with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as k:
+                      return Path(winreg.QueryValueEx(k,'InstallLocation')[0])
+              except FileNotFoundError:
+                  return None
+          assert os.environ['GITHUB_ACTIONS']=='true' and installed() is None
+          base.mkdir(parents=True)
+          u = ctypes.windll.user32
+          u.SetProcessDPIAware()
+          u.FindWindowW.restype = w.HWND
+          assert not u.FindWindowW(None, 'Установка ScreenLingo')
+          proc = subprocess.Popen([str(Path.cwd() / 'candidate.exe')], env=dict(os.environ, LOCALAPPDATA=str(base)))
+          for _ in range(160):
+              assert proc.poll() is None
+              h = u.FindWindowW(None, 'Установка ScreenLingo')
+              if h: break
+              time.sleep(.5)
+          else: raise RuntimeError('No setup window')
+          time.sleep(2)
+          win = w.HWND(h)
+          u.SetForegroundWindow(win)
+          rect = w.RECT()
+          assert u.GetClientRect(win, ctypes.byref(rect))
+          for _ in range(3):
+              assert u.GetForegroundWindow() == h
+              for keycode in (9,32):
+                  u.keybd_event(keycode,0,0,0)
+                  time.sleep(.1)
+                  u.keybd_event(keycode,0,2,0)
+                  time.sleep(.2)
+          pt = w.POINT(rect.right - 90, rect.bottom - 34)
+          assert u.ClientToScreen(win, ctypes.byref(pt))
+          print('Setup window', rect.right, rect.bottom, flush=True)
+          assert u.SetCursorPos(pt.x, pt.y)
+          time.sleep(.3)
+          assert u.GetForegroundWindow() == h
+          u.mouse_event(2,0,0,0,0)
+          time.sleep(.1)
+          u.mouse_event(4,0,0,0,0)
+          for _ in range(200):
+              if installed()==dest and (dest/'data/.installed').is_file(): break
+              time.sleep(1)
+          else: raise RuntimeError('Installation did not complete')
+          time.sleep(10)
+          assert u.PostMessageW(win,16,0,0)
+          assert proc.wait(40)==0
+          print('Installed',dest, (dest/'app/components.json').read_text('utf8'))
+      - name: Check OCR, both translation directions and interface
+        shell: pwsh
+        run: |
+          $bin = @(Get-ChildItem app -Recurse -Filter ScreenLingo.exe)
+          if ($bin.Count -ne 1) { throw 'Missing executable' }
+          Set-Location $bin[0].Directory.FullName
+          if ((Get-Content VERSION -Raw).Trim() -ne '2.10.100') { throw 'Wrong version' }
+          foreach ($check in @('--selftest','--graphite-check')) {
+            $p = Start-Process -FilePath $bin[0].FullName -ArgumentList $check -Wait -PassThru
+            if ($check -eq '--selftest') { Get-Content data/selftest.json } else { Get-Content graphite.json }
+            if ($check -eq '--selftest') {
+              $data = Get-Content data/selftest.json | ConvertFrom-Json
+              if (!$data.translation -or !$data.reverse_and_reuse -or $data.ocr_engine -ne 'rapidocr') { throw 'Incomplete component selection' }
+            }
+            if ($p.ExitCode -ne 0) { throw "$check failed" }
+          }
+
