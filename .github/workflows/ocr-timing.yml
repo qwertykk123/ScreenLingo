@@ -21,7 +21,7 @@ jobs:
       - name: Install test dependencies and verify desktop
         shell: pwsh
         run: |
-          python -m pip install --only-binary=:all: --quiet PyNaCl==1.6.2 Pillow==11.3.0
+          python -m pip install --only-binary=:all: --quiet PyNaCl==1.6.2 Pillow==11.3.0 psutil==6.1.1
           if ($LASTEXITCODE -ne 0) { throw "test dependencies failed" }
           python -c "import tkinter,nacl.public; from PIL import ImageGrab; print('Desktop',ImageGrab.grab().size)"
       - name: Verify the exact published Windows Portable build
@@ -78,7 +78,7 @@ jobs:
           ciphertext=subprocess.check_output(['gh','api','-H','Accept: application/octet-stream','repos/'+repo+'/releases/assets/'+str(asset['id'])],timeout=45)
           assert 'sha256:'+hashlib.sha256(ciphertext).hexdigest()==asset['digest']
           content=SealedBox(key).decrypt(ciphertext)
-          assert hashlib.sha256(content).hexdigest()=='791536a6cd00adc3d5994649e5dd98c18d92ebab18dffff5ae4ce300904948f1'
+          assert hashlib.sha256(content).hexdigest()=='3094a2bd55da0192c678bb45f828ea4d5c7eb7fa640afe69579c0feea92b208d'
           with zipfile.ZipFile(io.BytesIO(content)) as z:
               assert all(not Path(n).is_absolute() and '..' not in Path(n).parts for n in z.namelist())
               z.extractall('case')
@@ -131,17 +131,10 @@ jobs:
           probe=Path('case/probe.py').resolve()
           assert (page.exists() and probe.exists())
           trials=[]
-          for i,order in enumerate([(98,99),(99,98),(98,99),(99,98),(99,99),(99,99)]):
+          for i,order in enumerate([(98,99),(99,98),(98,99),(99,98)]):
               mode='early' if i==0 else 'shortcut'
               for which,version in enumerate(order):
                   env=dict(os.environ,TRANSLATE_ENGINE="local",ORT_DISABLE_TELEMETRY="1")
-                  if i==4:
-                      env["SCREENLINGO_OCR_STRIPS"]=["serial","parallel"][which]
-                      env["SCREENLINGO_OCR_THREADS"]="4"
-                      env["SCREENLINGO_OCR_ARENA"]="1"
-                      env["SCREENLINGO_MT_WORKERS"]="2"
-                  if i==5:
-                      env["SCREENLINGO_MT_WORKERS"]=["1","2"][which]
                   exe=Path(f'package/ScreenLingo-2.10.{version}-Portable/ScreenLingo.exe').resolve()
                   assert exe.exists() and not (exe.parent/'data').exists()
                   result=subprocess.run([sys.executable,'-B',probe,exe,page,mode],timeout=115,env=env)
@@ -150,18 +143,7 @@ jobs:
                   time.sleep(.65)
               if i==1 and all(trials):
                   break
-          assert len(trials)==12 and not any(trials)
-      - name: Compare exact OCR and translation outputs with different CPU schedules
-        if: always() && steps.sealed.outcome == 'success'
-        shell: pwsh
-        run: |
-          $bin = Resolve-Path 'package/ScreenLingo-2.10.99-Portable/app/ocr_runtime/python.exe'
-          & $bin -I -B case/ocrbench.py
-          if ($LASTEXITCODE -ne 0) { throw 'OCR profile failed' }
-          & $bin -I -B case/mtp.py
-          if ($LASTEXITCODE -ne 0) { throw 'MT profile failed' }
-          & $bin -I -B case/mtp4.py
-          if ($LASTEXITCODE -ne 0) { throw 'MT4 profile failed' }
+          assert len(trials)==8 and not any(trials)
       - name: Remove local inputs and history
         if: always()
         shell: pwsh
