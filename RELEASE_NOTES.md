@@ -1,3 +1,12 @@
+# ScreenLingo 2.10.97
+
+[Скачать Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.97/ScreenLingo-Setup-2.10.97-Full.exe) · [Скачать Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.97/ScreenLingo-2.10.97-Portable.zip) · [Другие сборки](README.md) · [Результаты тестов](docs/QA.md)
+
+- Для узких списков добавлено распознавание по строкам. При сомнительном результате программа перепроверяет отдельные подписи или возвращается к обычному алгоритму.
+- Улучшен перевод с русского на английский для коротких задач с названиями проектов, версиями и сокращениями. Если обнаружен пропуск или текст не поместился, на снимке сохраняется исходная строка и появляется статус «Частично».
+- В повторяющихся пунктах меню шрифт выбирается с учётом соседних строк. Уточнены границы текста рядом со значками.
+- Три операции отрисовки перенесены на Rust. Поиск границ панелей и восстановление фона сохраняют резервный вариант на Python и Pillow. Выбор компактного или классического оформления остаётся в настройках.
+
 # ScreenLingo 2.10.96
 
 [Скачать Full](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.96/ScreenLingo-Setup-2.10.96-Full.exe) · [Скачать Portable](https://github.com/qwertykk123/ScreenLingo/releases/download/v2.10.96/ScreenLingo-2.10.96-Portable.zip) · [Другие сборки](README.md) · [Результаты тестов](docs/QA.md)
